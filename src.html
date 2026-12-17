@@ -1,141 +1,242 @@
 <!DOCTYPE html>
-<html lang="kk" data-theme="light">
+<html lang="kk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CS50 Мемориал — жеке білім қоры</title>
-<meta name="claude:search" content="Personal offline knowledge base and study notes for CS50 Part 1 (Scratch, C basics, arrays and strings, algorithms, memory, data structures). Search box with typo-tolerant search in Kazakh, Russian and English; topics grouped by week with explanations, key terms, C code examples and common mistakes. Light and dark theme. Like a searchable cheat sheet or wiki.">
+<title>CS50 Мемориал</title>
+<meta name="claude:search" content="Personal offline knowledge base and study notes for CS50 Part 1 (Scratch, C basics, arrays and strings, algorithms, memory, data structures). A crimson page with a big typo-tolerant search box in Kazakh, Russian and English and a yellow rubber duck illustration; topics grouped by week with explanations, key terms, dark C code panels and common mistakes. Like a searchable cheat sheet or course wiki.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f6f7fb;--panel:#fff;--panel2:#eef1f8;--text:#1b2233;--muted:#5d6785;--line:#dde2ee;
-  --accent:#3b5bdb;--accent-ink:#fff;--accent-soft:#e3e9ff;--mark:#ffe58a;--mark-ink:#3a2c00;
-  --code-bg:#f0f3fa;--code-ink:#1b2233;--k:#a23fb8;--ty:#0b7285;--st:#2b8a3e;--nu:#d9480f;--cm:#8791ab;--pp:#c2255c;
-  --warn:#fff4e6;--warn-line:#f0b25c;--ok:#2b8a3e;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06);
+  --crimson:#a51c30;--crimson-deep:#7d1222;--duck:#ffc928;--duck-deep:#e8a400;
+  --bg:#ffffff;--side:#f7f1f2;--ink:#1d1418;--muted:#6b5a60;--line:#eadfe2;--soft:#fbe9ec;
+  --link:#a51c30;--mark:#ffe27a;--mark-ink:#2a1d00;--sel:#fff4cf;
+  --term:#1b1720;--term-ink:#ece6f2;--term-line:#2e2836;
+  --k:#ff8fa3;--ty:#7fd8e6;--st:#b6e38a;--nu:#ffc928;--cm:#8d8399;--pp:#ffa36b;
+  --head:"Unbounded","Golos Text",system-ui,sans-serif;
+  --body:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  color-scheme:light;
 }
-html[data-theme=dark]{
-  --bg:#0f1220;--panel:#171b2e;--panel2:#1e2340;--text:#e6e9f5;--muted:#9aa4c7;--line:#2a3050;
-  --accent:#7c9cff;--accent-ink:#0f1220;--accent-soft:#252d57;--mark:#7a5f00;--mark-ink:#fff3c4;
-  --code-bg:#10142a;--code-ink:#e6e9f5;--k:#d6a3ff;--ty:#63e6be;--st:#8ce99a;--nu:#ffa94d;--cm:#7c86a8;--pp:#ff8fb1;
-  --warn:#2b2414;--warn-line:#8a6a2a;--ok:#8ce99a;--shadow:0 1px 2px rgba(0,0,0,.4);
+:root[data-theme=dark]{
+  --crimson:#8e1628;--crimson-deep:#5e0c19;
+  --bg:#171114;--side:#1f171b;--ink:#f4ecee;--muted:#b8a6ac;--line:#33262b;--soft:#2a1c21;
+  --link:#ff8a9c;--mark:#8a6a00;--mark-ink:#fff6d6;--sel:#2e2617;
+  --term:#100c12;--term-line:#2a2330;
+  color-scheme:dark;
 }
-*{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
-button{font:inherit;color:inherit;cursor:pointer}
-a{color:var(--accent)}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:80px}
+body{background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--body);overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--duck);outline-offset:2px;border-radius:6px}
 mark{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:0 2px}
+h1,h2,h3{font-family:var(--head);line-height:1.08;margin:0}
+svg{display:block}
 
-header{position:sticky;top:0;z-index:20;display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap;background:none;border:0;padding:4px 6px;border-radius:8px}
-.brand .logo{width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:11px;letter-spacing:-.3px}
-.search{position:relative;flex:1;max-width:760px}
-.search input{width:100%;padding:11px 74px 11px 40px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
-.search input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
-.search .ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
-.kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px;background:var(--panel);pointer-events:none}
-.clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:var(--panel2);border-radius:50%;width:26px;height:26px;display:none;color:var(--muted)}
-.search.has .clear{display:block}.search.has .kbd{display:none}
-.iconbtn{border:1px solid var(--line);background:var(--panel);border-radius:10px;width:40px;height:40px;display:grid;place-items:center;flex:none}
-.iconbtn:hover{background:var(--panel2)}
+/* --- жоғарғы жолақ --- */
+header{position:sticky;top:0;z-index:20;background:var(--crimson);color:#fff;display:flex;align-items:center;gap:14px;
+  padding:10px max(3vw,16px);min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px/1 var(--head);white-space:nowrap;color:#fff}
+.brand svg{width:34px;height:34px;flex:none}
+#slotTop{flex:1;display:flex;justify-content:center}
+.iconbtn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none}
+.iconbtn:hover{background:rgba(255,255,255,.14)}
+.iconbtn svg{width:22px;height:22px}
 #menuBtn{display:none}
 
-.layout{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 62px)}
-aside{border-right:1px solid var(--line);background:var(--panel);padding:14px 10px 40px;overflow:auto;position:sticky;top:62px;height:calc(100vh - 62px)}
-aside h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 8px 6px}
+/* --- іздеу өрісі --- */
+.search{position:relative;width:100%;max-width:640px}
+.search input{width:100%;height:46px;padding:0 84px 0 46px;border-radius:12px;border:2px solid transparent;background:#fff;color:#1d1418;
+  font:16px var(--body);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.search input::placeholder{color:#8a7a80}
+.search input:focus{outline:none;border-color:var(--duck)}
+.search .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--crimson);pointer-events:none}
+.kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:600 12px var(--mono);color:#8a7a80;border:1px solid #e3d6da;border-radius:6px;padding:2px 7px;pointer-events:none;background:#fff}
+.clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;display:none;color:#6b5a60;font-size:16px}
+.clear:hover{background:#f3e8eb}
+.search.has .clear{display:block}.search.has .kbd{display:none}
+.hero .search{max-width:none}
+.hero .search input{height:62px;font-size:18px;border-radius:16px;padding-left:56px;box-shadow:0 6px 0 var(--crimson-deep)}
+.hero .search .ico{left:18px;width:24px;height:24px}
+
+/* --- орналасу --- */
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:calc(100vh - 64px)}
+body.home .layout{grid-template-columns:minmax(0,1fr)}
+body.home aside{display:none}
+body.home #slotTop{visibility:hidden}
+aside{background:var(--side);border-right:1px solid var(--line);padding:18px 12px 60px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto}
+main{min-width:0}
+.wrap{max-width:820px;padding:28px max(4vw,16px) 90px}
+
+/* --- сайдбар --- */
+.side-h{font:600 13px var(--body);color:var(--muted);margin:16px 10px 6px}
 .wk{margin:2px 0}
-.wk>button{width:100%;text-align:left;display:flex;gap:8px;align-items:center;border:0;background:none;padding:8px 10px;border-radius:10px;font-weight:600}
-.wk>button:hover{background:var(--panel2)}
-.wk .num{background:var(--accent-soft);color:var(--accent);border-radius:7px;min-width:26px;text-align:center;font-size:13px;padding:1px 6px}
-.wk .cnt{margin-left:auto;font-size:12px;color:var(--muted);font-weight:400}
-.wk ul{list-style:none;margin:2px 0 6px 18px;padding:0 0 0 8px;border-left:2px solid var(--line);display:none}
+.wk>button{width:100%;text-align:left;display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;font-weight:600;min-height:44px}
+.wk>button:hover{background:var(--soft)}
+.wk .n{font:800 18px/1 var(--head);color:var(--crimson);width:22px;text-align:center}
+:root[data-theme=dark] .wk .n{color:var(--link)}
+.wk .cnt{margin-left:auto;font-size:13px;color:var(--muted);font-weight:500}
+.wk ul{list-style:none;margin:0 0 8px 21px;padding:0 0 0 10px;border-left:2px solid var(--line);display:none}
 .wk.open ul{display:block}
-.wk li button{width:100%;text-align:left;border:0;background:none;padding:5px 8px;border-radius:8px;font-size:14px;color:var(--text);display:flex;gap:6px}
-.wk li button:hover{background:var(--panel2)}
-.wk li button.cur{background:var(--accent-soft);color:var(--accent);font-weight:600}
-.wk li .tick{color:var(--ok);margin-left:auto}
-.recent button{width:100%;text-align:left;border:0;background:none;padding:5px 8px;border-radius:8px;font-size:14px;display:block}
-.recent button:hover{background:var(--panel2)}
-.recent small{color:var(--muted);margin-right:4px}
+.wk li button{width:100%;text-align:left;padding:6px 10px;border-radius:8px;font-size:14.5px;line-height:1.35;display:flex;gap:6px;color:var(--ink)}
+.wk li button:hover{background:var(--soft)}
+.wk li button.cur{background:var(--crimson);color:#fff;font-weight:600}
+.tick{margin-left:auto;color:var(--duck-deep);font-weight:700}
+.wk li button.cur .tick{color:var(--duck)}
+.recent button{width:100%;text-align:left;padding:6px 10px;border-radius:8px;font-size:14.5px;line-height:1.35;display:block}
+.recent button:hover{background:var(--soft)}
+.recent b{font:800 13px var(--head);color:var(--crimson);margin-right:6px}
 
-main{padding:22px clamp(14px,3vw,36px) 80px;max-width:1000px;width:100%}
-h1{font-size:clamp(22px,3vw,30px);line-height:1.25;margin:4px 0 6px}
-h2{font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}
-.crumb{font-size:14px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.crumb button{border:0;background:none;color:var(--accent);padding:0;text-decoration:underline}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
-.lead{font-size:17px}
-dl.terms{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:8px 18px;margin:0}
-dl.terms dt{font-weight:700;font-family:ui-monospace,Consolas,monospace;font-size:14px;color:var(--accent)}
-dl.terms dd{margin:0}
-.codewrap{position:relative}
-pre{margin:0;background:var(--code-bg);color:var(--code-ink);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font:13.5px/1.55 ui-monospace,"Cascadia Mono",Consolas,monospace;tab-size:4}
-.copy{position:absolute;right:8px;top:8px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:3px 10px;font-size:12px;color:var(--muted)}
-.lang{position:absolute;right:92px;top:11px;font-size:11px;color:var(--muted);text-transform:uppercase}
-.tk-k{color:var(--k);font-weight:600}.tk-t{color:var(--ty)}.tk-s{color:var(--st)}.tk-n{color:var(--nu)}.tk-c{color:var(--cm);font-style:italic}.tk-p{color:var(--pp)}
-ul.bad{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-ul.bad li{background:var(--warn);border:1px solid var(--warn-line);border-radius:10px;padding:9px 12px 9px 38px;position:relative}
-ul.bad li::before{content:"⚠";position:absolute;left:12px;top:8px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 13px;font-size:14px}
-.chip:hover{border-color:var(--accent);color:var(--accent)}
-.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.chip small{color:var(--muted);margin-right:4px}
-.nav{display:flex;justify-content:space-between;gap:12px;margin-top:28px;flex-wrap:wrap}
-.nav button{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 14px;text-align:left;max-width:48%}
-.nav button:hover{border-color:var(--accent)}
-.nav small{display:block;color:var(--muted)}
-.learned{margin-left:auto;display:inline-flex;gap:8px;align-items:center;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--panel)}
-.learned.on{border-color:var(--ok);color:var(--ok)}
-.titlerow{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
-.back{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 12px;margin-bottom:10px}
+/* --- басты бет: hero --- */
+.hero{background:var(--crimson);color:#fff;padding:clamp(28px,5vw,64px) max(5vw,16px) 0;overflow:hidden}
+.hero-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,56px);align-items:end}
+.hero-txt{padding-bottom:clamp(32px,5vw,72px)}
+.hero h1{font-size:clamp(34px,5.4vw,64px);font-weight:800;letter-spacing:-.02em;line-height:1.02}
+.hero p{font-size:clamp(16px,1.6vw,19px);max-width:34em;margin:16px 0 24px;color:#ffe9ed}
+.try{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
+.try span{color:#ffd3db;font-size:14px;margin-right:2px}
+.try button{border:1.5px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:6px 13px;font-size:14.5px;min-height:36px}
+.try button:hover{background:#fff;color:var(--crimson);border-color:#fff}
+.duck{width:100%;max-width:470px;justify-self:end;height:auto}
 
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
-.res-week{margin:24px 0 8px;font-weight:700;display:flex;gap:10px;align-items:center}
-.res-week .num{background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:1px 10px;font-size:13px}
-.res{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:8px 0;box-shadow:var(--shadow)}
-.res:hover,.res.sel{border-color:var(--accent);background:var(--accent-soft)}
-.res b{font-size:17px}
-.res .meta{font-size:12px;color:var(--muted);margin-top:2px}
-.res .snip{color:var(--muted);margin-top:4px;font-size:14.5px}
-.empty{text-align:center;color:var(--muted);padding:40px 10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
-.wcard{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
-.wcard:hover{border-color:var(--accent)}
-.wcard .num{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:0 9px;font-weight:700;font-size:13px;margin-bottom:6px}
-.wcard .sub{color:var(--muted);font-size:14px}
-.bar{height:6px;border-radius:6px;background:var(--panel2);margin-top:10px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--ok)}
-.foot{margin-top:40px;color:var(--muted);font-size:13px}
+/* --- басты бет: апталар жолы --- */
+.band{padding:clamp(30px,4.5vw,64px) max(5vw,16px)}
+.band-in{max-width:1240px;margin:0 auto}
+.band h2{font-size:clamp(22px,2.6vw,30px);font-weight:700;margin-bottom:6px}
+.band .sub{color:var(--muted);margin:0 0 22px}
+.path{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.path>li{display:grid;grid-template-columns:clamp(64px,9vw,120px) minmax(0,1fr) minmax(0,150px);gap:clamp(12px,2.5vw,32px);padding:22px 0;border-top:1px solid var(--line);align-items:start}
+.path>li:last-child{border-bottom:1px solid var(--line)}
+.big{font:800 clamp(48px,7vw,92px)/.85 var(--head);color:var(--crimson);letter-spacing:-.04em}
+:root[data-theme=dark] .big{color:var(--link)}
+.path h3{font-size:clamp(18px,2vw,22px);font-weight:700}
+.path h3 button:hover{color:var(--link)}
+.path .d{color:var(--muted);margin:4px 0 10px;font-size:15px}
+.tlist{display:flex;flex-wrap:wrap;gap:4px 6px}
+.tlist button{font-size:14.5px;padding:3px 10px;border-radius:999px;background:var(--soft);line-height:1.5}
+.tlist button:hover{background:var(--crimson);color:#fff}
+.tlist button.done{background:var(--sel);box-shadow:inset 0 0 0 1.5px var(--duck)}
+.prog{font-size:14px;color:var(--muted);text-align:right;padding-top:6px}
+.prog b{display:block;font:800 24px/1.1 var(--head);color:var(--ink)}
+.meter{height:8px;border-radius:8px;background:var(--line);margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--duck)}
+.recentrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.recentrow button{border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14.5px;min-height:40px}
+.recentrow button:hover{border-color:var(--crimson);color:var(--link)}
+.recentrow b{font:800 13px var(--head);color:var(--crimson);margin-right:6px}
+:root[data-theme=dark] .recentrow b,:root[data-theme=dark] .recent b{color:var(--link)}
+footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 48px;color:var(--muted);font-size:14px}
+
+/* --- тақырып беті --- */
+.crumb{font-size:15px;margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.crumb button{color:var(--link);font-weight:600}
+.crumb button:hover{text-decoration:underline}
+.back{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14.5px;margin-bottom:18px;min-height:40px}
+.back:hover{border-color:var(--crimson)}
+.topic h1{font-size:clamp(28px,4vw,44px);font-weight:700;letter-spacing:-.015em}
+.learn{margin:16px 0 0;display:inline-flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px 8px 10px;font-size:15px;font-weight:600;min-height:44px}
+.learn .box{width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;font-size:14px;color:transparent}
+.learn.on{border-color:var(--duck);background:var(--sel)}
+.learn.on .box{background:var(--duck);border-color:var(--duck);color:#2a1d00}
+.lead{font-size:clamp(17px,1.7vw,19px);line-height:1.65;margin:26px 0 0;max-width:40em}
+.topic h2{font-size:19px;font-weight:700;margin:40px 0 14px}
+dl.terms{margin:0;display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);border-top:1px solid var(--line)}
+dl.terms dt,dl.terms dd{padding:11px 0;border-bottom:1px solid var(--line);margin:0}
+dl.terms dt{font:600 14.5px/1.5 var(--mono);color:var(--link);padding-right:24px;max-width:230px}
+.codewrap{background:var(--term);border:1px solid var(--term-line);border-radius:14px;overflow:hidden;color:var(--term-ink)}
+.codebar{display:flex;align-items:center;gap:7px;padding:9px 10px 9px 14px;border-bottom:1px solid var(--term-line)}
+.codebar i{width:11px;height:11px;border-radius:50%;background:#3a3242}
+.codebar i:first-child{background:var(--crimson)}.codebar i:nth-child(2){background:var(--duck)}
+.codebar span{font:12.5px var(--mono);color:var(--cm);margin-left:8px}
+.copy{margin-left:auto;font:600 13px var(--body);color:var(--term-ink);border:1px solid var(--term-line);border-radius:8px;padding:5px 12px;min-height:32px}
+.copy:hover{background:#2a2330}
+pre{margin:0;padding:16px 18px 18px;overflow-x:auto;font:14px/1.6 var(--mono);tab-size:4}
+.tk-k{color:var(--k)}.tk-t{color:var(--ty)}.tk-s{color:var(--st)}.tk-n{color:var(--nu)}.tk-c{color:var(--cm);font-style:italic}.tk-p{color:var(--pp)}
+ol.bad{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+ol.bad li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}
+ol.bad li::before{content:"!";width:28px;height:28px;border-radius:50%;background:var(--duck);color:#2a1d00;display:grid;place-items:center;font:800 15px var(--head);margin-top:1px}
+.rel{display:flex;flex-wrap:wrap;gap:8px}
+.rel button{border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14.5px;min-height:40px;text-align:left}
+.rel button:hover{border-color:var(--crimson);color:var(--link)}
+.rel b{font:800 13px var(--head);color:var(--crimson);margin-right:6px}
+:root[data-theme=dark] .rel b{color:var(--link)}
+.pn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:52px}
+.pn button{border-top:3px solid var(--crimson);padding:12px 0 0;text-align:left;font-weight:600;line-height:1.35}
+.pn button.nx{text-align:right;grid-column:2}
+.pn small{display:block;color:var(--muted);font-weight:500;font-size:13.5px;margin-bottom:2px}
+.pn button:hover{color:var(--link)}
+
+/* --- нәтижелер --- */
+.rhead h1{font-size:clamp(24px,3.2vw,34px);font-weight:700}
+.rhead p{color:var(--muted);margin:6px 0 0}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 6px}
+.filters button{border:1.5px solid var(--line);border-radius:999px;padding:5px 13px;font-size:14px;min-height:38px}
+.filters button:hover{border-color:var(--crimson)}
+.filters button.on{background:var(--crimson);border-color:var(--crimson);color:#fff}
+.filters button[disabled]{opacity:.45;cursor:default}
+.group{margin-top:30px}
+.group h2{display:flex;align-items:baseline;gap:12px;font-size:17px;font-weight:700;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.group h2 span{font:800 30px/1 var(--head);color:var(--crimson)}
+:root[data-theme=dark] .group h2 span{color:var(--link)}
+.res{display:block;width:100%;text-align:left;padding:14px 12px;border-bottom:1px solid var(--line);border-radius:0}
+.res:hover,.res.sel{background:var(--sel)}
+.res b{font-size:17.5px;font-weight:600;line-height:1.35}
+.res .why{font-size:13px;color:var(--muted);margin-top:2px}
+.res .snip{color:var(--muted);margin-top:5px;font-size:15px;line-height:1.5}
+.empty{padding:40px 0;max-width:34em}
+.empty h2{font-size:20px;margin-bottom:8px}
 .scrim{display:none}
-@media (max-width:860px){
-  .layout{grid-template-columns:1fr}
-  aside{position:fixed;left:0;top:62px;width:min(320px,88vw);z-index:30;transform:translateX(-105%);transition:transform .2s;box-shadow:var(--shadow)}
-  body.menu aside{transform:none}
-  body.menu .scrim{display:block;position:fixed;inset:62px 0 0 0;background:rgba(0,0,0,.4);z-index:25}
-  #menuBtn{display:grid}
-  .brand span.t{display:none}
-  dl.terms{grid-template-columns:1fr}
-  .nav button{max-width:100%}
+
+@media (max-width:900px){
+  .hero-in{grid-template-columns:minmax(0,1fr)}
+  .duck{max-width:300px;justify-self:center;margin-top:-10px}
+  .hero-txt{padding-bottom:0}
+  .path>li{grid-template-columns:56px minmax(0,1fr)}
+  .prog{grid-column:2;text-align:left;padding-top:0}
+  .prog b{display:inline;font-size:16px;margin-right:6px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-@media print{header,aside,.copy,.nav,.back{display:none}.layout{display:block}}
+@media (max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;left:0;top:64px;width:min(320px,88vw);z-index:30;transform:translateX(-105%);transition:transform .2s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  body.menu aside{transform:none}
+  body.menu .scrim{display:block;position:fixed;inset:64px 0 0 0;background:rgba(0,0,0,.4);z-index:25}
+  #menuBtn{display:grid}
+  body.home #menuBtn{display:none}
+  .brand span{display:none}
+  .kbd{display:none}
+  dl.terms{grid-template-columns:minmax(0,1fr)}
+  dl.terms dt{border-bottom:0;padding-bottom:0;max-width:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{header,aside,.copy,.pn,.back,.learn{display:none}.layout{display:block}}
 </style>
 </head>
-<body>
+<body class="home">
 <header>
-  <button class="iconbtn" id="menuBtn" aria-label="Мәзір">☰</button>
-  <button class="brand" id="home" aria-label="Басты бет"><span class="logo">CS50</span><span class="t">Мемориал</span></button>
-  <div class="search" id="searchBox" role="search">
-    <span class="ico" aria-hidden="true">🔍</span>
-    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Іздеу: malloc, указатель, екілік іздеу, argv…" aria-label="Іздеу">
-    <button class="clear" id="clr" aria-label="Тазалау">✕</button>
-    <span class="kbd">Ctrl K</span>
+  <button class="iconbtn" id="menuBtn" aria-label="Мазмұнды ашу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button class="brand" id="home" aria-label="Басты бет">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#ffc928"/><path d="M9 25c0-5 4-8 9-8h4c1-6 9-6 10 0 0 3-2 5-4 5h3l3 1-3 2h-3c0 4-4 6-9 6h-4c-4 0-6-2-6-6z" fill="#a51c30"/><circle cx="27" cy="16" r="1.6" fill="#ffc928"/></svg>
+    <span>CS50 Мемориал</span>
+  </button>
+  <div id="slotTop">
+    <div class="search" id="searchBox" role="search">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="malloc, указатель, екілік іздеу…" aria-label="Курс бойынша іздеу">
+      <button class="clear" id="clr" aria-label="Іздеуді тазалау">✕</button>
+      <span class="kbd">Ctrl K</span>
+    </div>
   </div>
-  <button class="iconbtn" id="theme" aria-label="Тақырыпты ауыстыру" title="Қараңғы / жарық">🌓</button>
+  <button class="iconbtn" id="theme" aria-label="Жарық не қараңғы режим">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+  </button>
 </header>
 <div class="layout">
-  <aside id="side" aria-label="Мазмұны"></aside>
+  <aside id="side" aria-label="Апталар мен тақырыптар"></aside>
   <main id="main" tabindex="-1"></main>
 </div>
 <div class="scrim" id="scrim"></div>
@@ -143,11 +244,12 @@ ul.bad li::before{content:"⚠";position:absolute;left:12px;top:8px}
 <script>
 /*DATA*/
 /*ENGINE*/
+{
 const ALL = [...T1, ...T2];
 const BYID = Object.fromEntries(ALL.map(t => [t.id, t]));
 Engine.build(ALL);
 
-/* ---------- сақтау (жеке дерек, localStorage; қолжетімсіз болса жадта) ---------- */
+/* ---------- сақтау (тек осы браузерде; болмаса жадта) ---------- */
 const store = (() => {
   let ok = true, mem = {};
   try { localStorage.setItem("__t", "1"); localStorage.removeItem("__t"); } catch (e) { ok = false; }
@@ -157,12 +259,34 @@ const store = (() => {
   };
 })();
 const S = {
-  q: "", view: "home", id: null, week: 0, openWeeks: new Set([1]),
+  q: "", view: "home", id: null, week: 0, openWeeks: new Set(),
   recent: store.get("cs50m.recent", []), learned: new Set(store.get("cs50m.learned", [])), sel: 0, results: []
 };
 const $ = s => document.querySelector(s);
 const esc = Engine.esc;
-const main = $("#main"), side = $("#side"), qi = $("#q");
+const main = $("#main"), side = $("#side"), qi = $("#q"), box = $("#searchBox");
+
+/* ---------- үйрек суреті ---------- */
+const DUCK = `<svg class="duck" viewBox="0 0 480 420" role="img" aria-label="CS50 резеңке үйрегі: кодты оған түсіндіріп көр">
+  <ellipse cx="236" cy="404" rx="190" ry="20" fill="#7d1222"/>
+  <path d="M60 300c0-74 70-118 160-118h70c40 0 72-20 98-44 18 70 26 112 10 160-20 60-90 98-190 98h-60C88 396 60 356 60 300z" fill="#ffc928"/>
+  <path d="M70 330c20 44 60 66 128 66h60c84 0 146-28 176-78-36 30-96 46-170 46h-70c-58 0-98-12-124-34z" fill="#e8a400"/>
+  <path d="M112 276c36-30 96-34 140-14-30 4-62 18-82 40-22-12-40-20-58-26z" fill="#e8a400"/>
+  <path d="M86 262c20-46 70-70 134-72" stroke="#fff3b0" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <circle cx="300" cy="150" r="92" fill="#ffc928"/>
+  <path d="M220 196c22 44 82 60 136 34-24 30-62 44-100 36-20-4-34-34-36-70z" fill="#e8a400"/>
+  <path d="M232 110c14-30 44-48 78-48" stroke="#fff3b0" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <path d="M370 150c38-6 80 2 96 18-6 22-44 34-96 24-10-14-10-30 0-42z" fill="#ff7a1a"/>
+  <path d="M370 176c34 6 66 2 92-8-12 16-48 26-92 18z" fill="#d95a00"/>
+  <circle cx="330" cy="126" r="17" fill="#1d1418"/>
+  <circle cx="336" cy="120" r="6" fill="#fff"/>
+  <g transform="translate(14 18)">
+    <rect x="0" y="0" width="212" height="88" rx="18" fill="#fff"/>
+    <path d="M150 86l34 34-4-34z" fill="#fff"/>
+    <text x="22" y="38" font-family="JetBrains Mono, Consolas, monospace" font-size="17" font-weight="600" fill="#a51c30">while (bug)</text>
+    <text x="22" y="66" font-family="Golos Text, system-ui, sans-serif" font-size="16" fill="#1d1418">маған түсіндір</text>
+  </g>
+</svg>`;
 
 /* ---------- код түстеу ---------- */
 const KW = new Set("if else for while do switch case break continue return default typedef struct sizeof const static unsigned signed enum goto".split(" "));
@@ -185,151 +309,188 @@ function hl(code, lang) {
   }
   return out + esc(code.slice(last));
 }
+const LANG = { c: "hello.c", sh: "терминал", scratch: "Scratch блоктары", txt: "конспект" };
 
 /* ---------- көмекші ---------- */
 const wk = n => WEEKS[n - 1];
 const topicsOf = n => ALL.filter(t => t.w === n);
-function qtokens() { return Array.from(new Set(Engine.tokens(S.q))); }
-function H(text) { return S.q ? Engine.highlight(text, qtokens()) : esc(text); }
+const qtokens = () => Array.from(new Set(Engine.tokens(S.q)));
+const H = text => S.q ? Engine.highlight(text, qtokens()) : esc(text);
 function pushRecent(id) {
   S.recent = [id, ...S.recent.filter(x => x !== id)].slice(0, 8);
   store.set("cs50m.recent", S.recent);
+}
+function placeSearch() {
+  const target = S.view === "home" && !S.q.trim() ? $("#slotHero") : $("#slotTop");
+  if (!target || box.parentElement === target) return;
+  const focused = document.activeElement === qi, pos = qi.selectionStart;
+  target.appendChild(box);
+  if (focused) { qi.focus(); try { qi.setSelectionRange(pos, pos); } catch (e) {} }
 }
 
 /* ---------- сайдбар ---------- */
 function renderSide() {
   let h = "";
-  if (S.recent.length) {
-    h += `<h3>Жақында қаралған</h3><div class="recent">` +
-      S.recent.filter(id => BYID[id]).slice(0, 5).map(id => `<button data-open="${id}"><small>${BYID[id].w}</small>${esc(BYID[id].t)}</button>`).join("") + `</div>`;
-  }
-  h += `<h3>Апталар</h3>`;
+  const rec = S.recent.filter(id => BYID[id]).slice(0, 4);
+  if (rec.length) h += `<div class="side-h">Жақында ашқандарың</div><div class="recent">` +
+    rec.map(id => `<button data-open="${id}"><b>${BYID[id].w}</b>${esc(BYID[id].t)}</button>`).join("") + `</div>`;
+  h += `<div class="side-h">Апталар</div>`;
   for (const w of WEEKS) {
     const ts = topicsOf(w.n), done = ts.filter(t => S.learned.has(t.id)).length;
     const open = S.openWeeks.has(w.n) || (S.view === "topic" && BYID[S.id] && BYID[S.id].w === w.n);
-    h += `<div class="wk ${open ? "open" : ""}"><button data-wk="${w.n}" aria-expanded="${open}"><span class="num">${w.n}</span>${esc(w.name)}<span class="cnt">${done}/${ts.length}</span></button><ul>` +
+    h += `<div class="wk ${open ? "open" : ""}"><button data-wk="${w.n}" aria-expanded="${open}"><span class="n">${w.n}</span>${esc(w.name)}<span class="cnt">${done}/${ts.length}</span></button><ul>` +
       ts.map(t => `<li><button data-open="${t.id}" class="${S.view === "topic" && S.id === t.id ? "cur" : ""}">${esc(t.t)}${S.learned.has(t.id) ? '<span class="tick">✓</span>' : ""}</button></li>`).join("") + `</ul></div>`;
   }
   side.innerHTML = h;
 }
 
-/* ---------- беттер ---------- */
+/* ---------- басты бет ---------- */
 function renderHome() {
   const total = ALL.length, done = ALL.filter(t => S.learned.has(t.id)).length;
-  let h = `<h1>CS50 Мемориал</h1>
-  <p class="lead">CS50 Part 1 курсының бәрі бір жерде: апта → тақырып бойынша қысқа түсініктеме, терминдер, C коды, жиі кездесетін қателер. Ұмытқаныңды жоғарыдағы іздеуден тап (<b>Ctrl&nbsp;K</b>). Қазақша, орысша не ағылшынша жаза бер, қатесі болса да түсінеді.</p>
-  <div class="chips" aria-label="Іздеу мысалдары">${["malloc","pointer","көрсеткіш","бинарный поиск","hash table","argv","рекурсия","segfault","strcmp"].map(x => `<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
-  if (S.recent.length) h += `<h2>Жақында қаралған</h2><div class="chips">` + S.recent.filter(id => BYID[id]).map(id => `<button class="chip" data-open="${id}"><small>${BYID[id].w}-апта</small>${esc(BYID[id].t)}</button>`).join("") + `</div>`;
-  h += `<h2>Апталар · игерілгені ${done}/${total}</h2><div class="grid">` + WEEKS.map(w => {
-    const ts = topicsOf(w.n), d = ts.filter(t => S.learned.has(t.id)).length;
-    return `<button class="wcard" data-wk-open="${w.n}"><span class="num">${w.n}-апта</span><div><b>${esc(w.name)}</b></div><div class="sub">${esc(w.sub)}</div><div class="sub">${ts.length} тақырып</div><div class="bar"><i style="width:${ts.length ? d / ts.length * 100 : 0}%"></i></div></button>`;
-  }).join("") + `</div>
-  <p class="foot">Бұл мазмұн CS50 негізгі идеяларына сүйеніп, өз сөзімізбен жазылған жеке конспект (портал мәтіні көшірілмеген). Прогресс (✓ игердім, жақында қаралғандар) тек осы браузерде сақталады. Файл толық офлайн жұмыс істейді.</p>`;
-  main.innerHTML = h;
+  const rec = S.recent.filter(id => BYID[id]);
+  main.innerHTML = `
+  <section class="hero"><div class="hero-in">
+    <div class="hero-txt">
+      <h1>Курста өткеннің бәрі осында</h1>
+      <p>CS50 Part 1: Scratch-тан хеш-кестеге дейін 60 тақырып. Ұмытқан нәрсеңді жаз: қазақша, орысша не ағылшынша, қатесімен де табады.</p>
+      <div id="slotHero"></div>
+      <div class="try"><span>Мысалы:</span>${["malloc", "көрсеткіш", "бинарный поиск", "hash table", "argv", "segfault"].map(x => `<button data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+    </div>
+    ${DUCK}
+  </div></section>
+  ${rec.length ? `<section class="band" style="padding-bottom:0"><div class="band-in"><h2>Жақында ашқандарың</h2><div class="recentrow">${rec.map(id => `<button data-open="${id}"><b>${BYID[id].w}</b>${esc(BYID[id].t)}</button>`).join("")}</div></div></section>` : ""}
+  <section class="band"><div class="band-in">
+    <h2>Алты апталық жол</h2>
+    <p class="sub">${done ? `${total} тақырыптың ${done}-ін игердім деп белгіледің.` : `Тақырыпты ашып, «Игердім» деп белгілесең, прогресің осында көрінеді.`}</p>
+    <ol class="path">${WEEKS.map(w => {
+      const ts = topicsOf(w.n), d = ts.filter(t => S.learned.has(t.id)).length;
+      return `<li><div class="big" aria-hidden="true">${w.n}</div>
+        <div><h3><button data-wk-open="${w.n}">${esc(w.name)}</button></h3><p class="d">${esc(w.sub)}</p>
+          <div class="tlist">${ts.map(t => `<button data-open="${t.id}" class="${S.learned.has(t.id) ? "done" : ""}">${esc(t.t.replace(/^Үлгі шешім: /, ""))}</button>`).join("")}</div></div>
+        <div class="prog"><b>${d}/${ts.length}</b>игерілді<div class="meter"><i style="width:${ts.length ? d / ts.length * 100 : 0}%"></i></div></div></li>`;
+    }).join("")}</ol>
+  </div></section>
+  <footer>Конспект CS50 идеяларына сүйеніп, өз сөзімізбен жазылған; портал мәтіні көшірілмеген. Белгілер мен тарих тек осы браузерде сақталады. Іздеуге жылдам өту: Ctrl K немесе /.</footer>`;
 }
 
+/* ---------- апта беті ---------- */
+function renderWeek() {
+  const w = wk(S.week || 1), ts = topicsOf(w.n);
+  main.innerHTML = `<div class="wrap"><div class="crumb"><button data-home>Басты бет</button></div>
+  <div class="rhead"><h1>${w.n}-апта: ${esc(w.name)}</h1><p>${esc(w.sub)}</p></div>
+  <div class="group">${ts.map(t => `<button class="res" data-open="${t.id}"><b>${esc(t.t)}</b>${S.learned.has(t.id) ? ' <span class="tick">✓</span>' : ""}<div class="snip">${esc(t.s.length > 170 ? t.s.slice(0, 170) + "…" : t.s)}</div></button>`).join("")}</div></div>`;
+}
+
+/* ---------- тақырып беті ---------- */
 function renderTopic() {
   const t = BYID[S.id]; if (!t) return renderHome();
-  const i = ALL.indexOf(t), prev = ALL[i - 1], next = ALL[i + 1];
-  const on = S.learned.has(t.id);
-  let h = "";
-  if (S.q) h += `<button class="back" data-back>← «${esc(S.q)}» нәтижелеріне оралу</button>`;
-  h += `<div class="crumb"><button data-wk-open="${t.w}">${t.w}-апта · ${esc(wk(t.w).name)}</button></div>
-  <div class="titlerow"><h1>${H(t.t)}</h1><button class="learned ${on ? "on" : ""}" data-learn="${t.id}" aria-pressed="${on}">${on ? "✓ Игердім" : "○ Игердім деп белгілеу"}</button></div>
-  <div class="card lead">${H(t.s)}</div>
-  <h2>Негізгі терминдер</h2><div class="card"><dl class="terms">${t.terms.map(([k, v]) => `<dt>${H(k)}</dt><dd>${H(v)}</dd>`).join("")}</dl></div>
-  <h2>Код үлгісі</h2><div class="codewrap"><span class="lang">${t.code.l}</span><button class="copy" data-copy>Көшіру</button><pre><code>${hl(t.code.c, t.code.l)}</code></pre></div>
-  <h2>Жиі кететін қателер</h2><ul class="bad">${t.bad.map(b => `<li>${H(b)}</li>`).join("")}</ul>`;
+  const i = ALL.indexOf(t), prev = ALL[i - 1], next = ALL[i + 1], on = S.learned.has(t.id);
   const rel = t.rel.filter(id => BYID[id]);
-  if (rel.length) h += `<h2>Байланысты тақырыптар</h2><div class="chips">${rel.map(id => `<button class="chip" data-open="${id}"><small>${BYID[id].w}-апта</small>${esc(BYID[id].t)}</button>`).join("")}</div>`;
-  h += `<div class="nav"><div>${prev ? `<button data-open="${prev.id}"><small>← Алдыңғы</small>${esc(prev.t)}</button>` : ""}</div><div>${next ? `<button data-open="${next.id}"><small>Келесі →</small>${esc(next.t)}</button>` : ""}</div></div>`;
-  main.innerHTML = h;
+  main.innerHTML = `<article class="wrap topic">
+  ${S.q ? `<button class="back" data-back>← «${esc(S.q)}» нәтижелеріне қайту</button>` : ""}
+  <div class="crumb"><button data-wk-open="${t.w}">${t.w}-апта: ${esc(wk(t.w).name)}</button></div>
+  <h1>${H(t.t)}</h1>
+  <button class="learn ${on ? "on" : ""}" data-learn="${t.id}" aria-pressed="${on}"><span class="box">✓</span>${on ? "Игердім" : "Игердім деп белгілеу"}</button>
+  <p class="lead">${H(t.s)}</p>
+  <h2>Негізгі терминдер</h2>
+  <dl class="terms">${t.terms.map(([k, v]) => `<dt>${H(k)}</dt><dd>${H(v)}</dd>`).join("")}</dl>
+  <h2>Код үлгісі</h2>
+  <div class="codewrap"><div class="codebar"><i></i><i></i><i></i><span>${LANG[t.code.l] || t.code.l}</span><button class="copy" data-copy>Көшіру</button></div><pre><code>${hl(t.code.c, t.code.l)}</code></pre></div>
+  <h2>Жиі кететін қателер</h2>
+  <ol class="bad">${t.bad.map(b => `<li><span>${H(b)}</span></li>`).join("")}</ol>
+  ${rel.length ? `<h2>Байланысты тақырыптар</h2><div class="rel">${rel.map(id => `<button data-open="${id}"><b>${BYID[id].w}</b>${esc(BYID[id].t)}</button>`).join("")}</div>` : ""}
+  <nav class="pn" aria-label="Алдыңғы және келесі тақырып">
+    ${prev ? `<button data-open="${prev.id}"><small>Алдыңғы</small>${esc(prev.t)}</button>` : ""}
+    ${next ? `<button class="nx" data-open="${next.id}"><small>Келесі</small>${esc(next.t)}</button>` : ""}
+  </nav></article>`;
 }
 
-const FIELD_KK = { title: "тақырып", tags: "кілт сөз", terms: "термин", summary: "түсініктеме", code: "код", bad: "қате" };
+/* ---------- іздеу нәтижелері ---------- */
+const FIELD_KK = { title: "тақырып атауында", tags: "кілт сөздерде", terms: "терминдерде", summary: "түсініктемеде", code: "код үлгісінде", bad: "қателер тізімінде" };
 function renderResults() {
   const qt = qtokens();
-  let rs = Engine.search(S.q, S.week);
-  S.results = rs; if (S.sel >= rs.length) S.sel = 0;
   const all = Engine.search(S.q, 0);
   const counts = {}; all.forEach(r => counts[r.t.w] = (counts[r.t.w] || 0) + 1);
-  let h = `<h1>«${esc(S.q)}»</h1><div class="filters" role="group" aria-label="Апта сүзгісі">
-    <button class="chip ${S.week === 0 ? "on" : ""}" data-week="0">Барлығы · ${all.length}</button>` +
-    WEEKS.map(w => `<button class="chip ${S.week === w.n ? "on" : ""}" data-week="${w.n}">${w.n}-апта · ${counts[w.n] || 0}</button>`).join("") + `</div>`;
+  if (S.week && !counts[S.week]) S.week = 0;
+  const rs = Engine.search(S.q, S.week);
+  let h = `<div class="wrap"><div class="rhead"><h1>«${esc(S.q)}»</h1><p>${all.length ? `${all.length} тақырыптан табылды. Ашу үшін ↑ ↓ және Enter.` : ""}</p></div>`;
+  if (all.length) h += `<div class="filters" role="group" aria-label="Апта бойынша сүзу">
+    <button class="${S.week === 0 ? "on" : ""}" data-week="0">Барлық апта</button>` +
+    WEEKS.map(w => `<button class="${S.week === w.n ? "on" : ""}" data-week="${w.n}" ${counts[w.n] ? "" : "disabled"}>${w.n}-апта (${counts[w.n] || 0})</button>`).join("") + `</div>`;
+  const flat = [];
   if (!rs.length) {
-    h += `<div class="empty"><p style="font-size:34px;margin:0">🤔</p><p>Ештеңе табылмады. Басқа сөзбен көр: ағылшынша термин (<i>pointer</i>), орысша (<i>указатель</i>) немесе қазақша (<i>көрсеткіш</i>).</p></div>`;
+    h += `<div class="empty"><h2>Бұл сөзбен тақырып табылмады</h2><p>Басқа тілде жазып көр: ағылшынша <i>pointer</i>, орысша <i>указатель</i>, қазақша <i>көрсеткіш</i>. Немесе C функциясының атын жаз, мысалы <i>strlen</i>.</p></div>`;
   } else {
-    let cw = -1, idx = 0;
-    // апта бойынша топтау (топ ішінде релеванттылық реті), топтар ең жақсы нәтижесі бойынша
     const groups = {}; rs.forEach(r => (groups[r.t.w] = groups[r.t.w] || []).push(r));
     const order = Object.keys(groups).map(Number).sort((a, b) => groups[b][0].score - groups[a][0].score);
-    const flat = [];
     for (const w of order) {
-      h += `<div class="res-week"><span class="num">${w}-апта</span>${esc(wk(w).name)}</div>`;
+      h += `<section class="group"><h2><span>${w}</span>${esc(wk(w).name)}</h2>`;
       for (const r of groups[w]) {
         const t = r.t; flat.push(r);
-        const src = r.field === "title" || r.field === "tags" ? t.s : r.field === "terms" ? t.terms.map(x => x[0] + " — " + x[1]).join("; ") : r.field === "code" ? t.code.c : r.field === "bad" ? t.bad.join(" · ") : t.s;
-        const sn = r.field === "code" ? "" : Engine.highlight(Engine.snippet(src, qt), qt);
-        h += `<button class="res ${flat.length - 1 === S.sel ? "sel" : ""}" data-open="${t.id}" data-i="${flat.length - 1}"><b>${Engine.highlight(t.t, qt)}</b><div class="meta">сәйкестік: ${FIELD_KK[r.field]}</div>${sn ? `<div class="snip">${sn}</div>` : ""}</button>`;
+        const src = r.field === "terms" ? t.terms.map(x => x[0] + ": " + x[1]).join("; ") : r.field === "bad" ? t.bad.join(" ") : t.s;
+        const sn = Engine.highlight(Engine.snippet(src, qt), qt);
+        h += `<button class="res ${flat.length - 1 === S.sel ? "sel" : ""}" data-open="${t.id}"><b>${Engine.highlight(t.t, qt)}</b><div class="why">Сәйкестік ${FIELD_KK[r.field]}</div><div class="snip">${sn}</div></button>`;
       }
+      h += `</section>`;
     }
-    S.results = flat;
   }
-  main.innerHTML = h;
+  S.results = flat; if (S.sel >= flat.length) S.sel = 0;
+  main.innerHTML = h + `</div>`;
 }
 
 function render() {
   const searching = S.q.trim() && S.view !== "topic";
-  if (searching) renderResults();
+  if (searching) S.view = "results";
+  document.body.classList.toggle("home", S.view === "home");
+  if (S.view === "results") renderResults();
   else if (S.view === "topic") renderTopic();
   else if (S.view === "week") renderWeek();
   else renderHome();
   renderSide();
-  $("#searchBox").classList.toggle("has", !!S.q);
-}
-function renderWeek() {
-  const w = wk(S.week || 1); const ts = topicsOf(w.n);
-  main.innerHTML = `<div class="crumb"><button data-home>Басты бет</button></div><h1>${w.n}-апта · ${esc(w.name)}</h1><p class="lead">${esc(w.sub)}</p>` +
-    ts.map(t => `<button class="res" data-open="${t.id}"><b>${esc(t.t)}</b>${S.learned.has(t.id) ? " ✓" : ""}<div class="snip">${esc(t.s.length > 160 ? t.s.slice(0, 160) + "…" : t.s)}</div></button>`).join("");
+  placeSearch();
+  box.classList.toggle("has", !!S.q);
 }
 
 /* ---------- навигация ---------- */
+function closeMenu() { document.body.classList.remove("menu"); }
 function openTopic(id, fromHash) {
   if (!BYID[id]) return;
   S.view = "topic"; S.id = id; pushRecent(id);
-  if (!fromHash) history.replaceState(null, "", "#t-" + id);
-  render(); main.scrollIntoView({ block: "start" }); window.scrollTo(0, 0);
-  document.body.classList.remove("menu");
+  if (!fromHash) try { history.replaceState(null, "", "#t-" + id); } catch (e) {}
+  render(); window.scrollTo(0, 0); closeMenu();
 }
-function goHome() { S.q = ""; qi.value = ""; S.view = "home"; S.week = 0; history.replaceState(null, "", "#"); render(); window.scrollTo(0, 0); document.body.classList.remove("menu"); }
-function goWeek(n) { S.q = ""; qi.value = ""; S.view = "week"; S.week = n; S.openWeeks.add(n); render(); window.scrollTo(0, 0); document.body.classList.remove("menu"); }
-function setQuery(v, focus) { qi.value = v; S.q = v; S.view = v.trim() ? "results" : "home"; S.sel = 0; render(); if (focus) qi.focus(); }
+function goHome() { S.q = ""; qi.value = ""; S.view = "home"; S.week = 0; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { try { history.replaceState(null, "", "#"); } catch (e2) {} } render(); window.scrollTo(0, 0); closeMenu(); }
+function goWeek(n) { S.q = ""; qi.value = ""; S.view = "week"; S.week = n; S.openWeeks.add(n); render(); window.scrollTo(0, 0); closeMenu(); }
+function setQuery(v, focus) { qi.value = v; S.q = v; S.view = v.trim() ? "results" : "home"; S.sel = 0; S.week = 0; render(); if (focus) qi.focus(); }
 
 /* ---------- оқиғалар ---------- */
 let tmr;
-qi.addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(() => { S.q = qi.value; S.view = S.q.trim() ? "results" : "home"; S.sel = 0; if (S.view === "results") S.week = S.week; render(); }, 60); });
+qi.addEventListener("input", () => {
+  clearTimeout(tmr);
+  tmr = setTimeout(() => { S.q = qi.value; S.sel = 0; S.view = S.q.trim() ? "results" : (S.view === "results" ? "home" : S.view); render(); }, 60);
+});
 qi.addEventListener("keydown", e => {
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
     if (S.view !== "results" || !S.results.length) return; e.preventDefault();
     S.sel = (S.sel + (e.key === "ArrowDown" ? 1 : -1) + S.results.length) % S.results.length; renderResults();
     const el = main.querySelector(".res.sel"); if (el) el.scrollIntoView({ block: "nearest" });
   } else if (e.key === "Enter") {
-    if (S.q.trim() && S.view !== "results" && S.view !== "topic") { S.view = "results"; render(); return; }
-    if (S.view === "topic") { S.view = "results"; render(); return; }
+    if (!S.q.trim()) return;
+    if (S.view !== "results") { S.view = "results"; render(); return; }
     const r = S.results[S.sel]; if (r) openTopic(r.t.id);
   } else if (e.key === "Escape") { if (S.q) setQuery("", true); else qi.blur(); }
 });
 $("#clr").onclick = () => setQuery("", true);
 $("#home").onclick = goHome;
 $("#menuBtn").onclick = () => document.body.classList.toggle("menu");
-$("#scrim").onclick = () => document.body.classList.remove("menu");
+$("#scrim").onclick = closeMenu;
 $("#theme").onclick = () => { const d = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = d; store.set("cs50m.theme", d); };
 document.addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); qi.focus(); qi.select(); }
   else if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); qi.focus(); qi.select(); }
 });
 document.addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.open) openTopic(d.open);
   else if (d.q !== undefined) setQuery(d.q, true);
@@ -339,17 +500,23 @@ document.addEventListener("click", e => {
   else if (d.back !== undefined) { S.view = "results"; render(); }
   else if (d.home !== undefined) goHome();
   else if (d.learn) { const id = d.learn; S.learned.has(id) ? S.learned.delete(id) : S.learned.add(id); store.set("cs50m.learned", [...S.learned]); render(); }
-  else if (d.copy !== undefined) { const code = b.parentElement.querySelector("code").textContent; (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => { b.textContent = "Көшірілді ✓"; }, () => { const r = document.createRange(); r.selectNodeContents(b.parentElement.querySelector("code")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Белгіленді, Ctrl+C"; }); setTimeout(() => b.textContent = "Көшіру", 1600); }
+  else if (d.copy !== undefined) {
+    const code = b.closest(".codewrap").querySelector("code");
+    const done = msg => { b.textContent = msg; setTimeout(() => b.textContent = "Көшіру", 1600); };
+    (navigator.clipboard ? navigator.clipboard.writeText(code.textContent) : Promise.reject()).then(() => done("Көшірілді"), () => {
+      const r = document.createRange(); r.selectNodeContents(code); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done("Белгіленді, Ctrl C басыңыз");
+    });
+  }
 });
 
 /* ---------- бастау ---------- */
-(function init() {
-  const th = store.get("cs50m.theme", null) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  document.documentElement.dataset.theme = th;
-  const m = /#t-([\w-]+)/.exec(location.hash);
-  if (m && BYID[m[1]]) openTopic(m[1], true); else render();
-})();
-window.addEventListener("hashchange", () => { const m = /#t-([\w-]+)/.exec(location.hash); if (m && BYID[m[1]] && S.id !== m[1]) openTopic(m[1], true); });
+const th = document.documentElement.dataset.theme || store.get("cs50m.theme", null) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+document.documentElement.dataset.theme = store.get("cs50m.theme", null) || th;
+const fromHash = () => { const m = /#t-([\w-]+)/.exec(location.hash); return m && BYID[m[1]] ? m[1] : null; };
+const h0 = fromHash();
+if (h0) openTopic(h0, true); else render();
+window.addEventListener("hashchange", () => { const id = fromHash(); if (id && S.id !== id) openTopic(id, true); });
+}
 </script>
 </body>
 </html>
