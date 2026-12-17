@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="kk" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS50 Мемориал — жеке білім қоры</title>
+<meta name="claude:search" content="Personal offline knowledge base and study notes for CS50 Part 1 (Scratch, C basics, arrays and strings, algorithms, memory, data structures). Search box with typo-tolerant search in Kazakh, Russian and English; topics grouped by week with explanations, key terms, C code examples and common mistakes. Light and dark theme. Like a searchable cheat sheet or wiki.">
+<style>
+:root{
+  --bg:#f6f7fb;--panel:#fff;--panel2:#eef1f8;--text:#1b2233;--muted:#5d6785;--line:#dde2ee;
+  --accent:#3b5bdb;--accent-ink:#fff;--accent-soft:#e3e9ff;--mark:#ffe58a;--mark-ink:#3a2c00;
+  --code-bg:#f0f3fa;--code-ink:#1b2233;--k:#a23fb8;--ty:#0b7285;--st:#2b8a3e;--nu:#d9480f;--cm:#8791ab;--pp:#c2255c;
+  --warn:#fff4e6;--warn-line:#f0b25c;--ok:#2b8a3e;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06);
+}
+html[data-theme=dark]{
+  --bg:#0f1220;--panel:#171b2e;--panel2:#1e2340;--text:#e6e9f5;--muted:#9aa4c7;--line:#2a3050;
+  --accent:#7c9cff;--accent-ink:#0f1220;--accent-soft:#252d57;--mark:#7a5f00;--mark-ink:#fff3c4;
+  --code-bg:#10142a;--code-ink:#e6e9f5;--k:#d6a3ff;--ty:#63e6be;--st:#8ce99a;--nu:#ffa94d;--cm:#7c86a8;--pp:#ff8fb1;
+  --warn:#2b2414;--warn-line:#8a6a2a;--ok:#8ce99a;--shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+mark{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:0 2px}
+
+header{position:sticky;top:0;z-index:20;display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap;background:none;border:0;padding:4px 6px;border-radius:8px}
+.brand .logo{width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:11px;letter-spacing:-.3px}
+.search{position:relative;flex:1;max-width:760px}
+.search input{width:100%;padding:11px 74px 11px 40px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+.search input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.search .ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px;background:var(--panel);pointer-events:none}
+.clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:var(--panel2);border-radius:50%;width:26px;height:26px;display:none;color:var(--muted)}
+.search.has .clear{display:block}.search.has .kbd{display:none}
+.iconbtn{border:1px solid var(--line);background:var(--panel);border-radius:10px;width:40px;height:40px;display:grid;place-items:center;flex:none}
+.iconbtn:hover{background:var(--panel2)}
+#menuBtn{display:none}
+
+.layout{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 62px)}
+aside{border-right:1px solid var(--line);background:var(--panel);padding:14px 10px 40px;overflow:auto;position:sticky;top:62px;height:calc(100vh - 62px)}
+aside h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 8px 6px}
+.wk{margin:2px 0}
+.wk>button{width:100%;text-align:left;display:flex;gap:8px;align-items:center;border:0;background:none;padding:8px 10px;border-radius:10px;font-weight:600}
+.wk>button:hover{background:var(--panel2)}
+.wk .num{background:var(--accent-soft);color:var(--accent);border-radius:7px;min-width:26px;text-align:center;font-size:13px;padding:1px 6px}
+.wk .cnt{margin-left:auto;font-size:12px;color:var(--muted);font-weight:400}
+.wk ul{list-style:none;margin:2px 0 6px 18px;padding:0 0 0 8px;border-left:2px solid var(--line);display:none}
+.wk.open ul{display:block}
+.wk li button{width:100%;text-align:left;border:0;background:none;padding:5px 8px;border-radius:8px;font-size:14px;color:var(--text);display:flex;gap:6px}
+.wk li button:hover{background:var(--panel2)}
+.wk li button.cur{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wk li .tick{color:var(--ok);margin-left:auto}
+.recent button{width:100%;text-align:left;border:0;background:none;padding:5px 8px;border-radius:8px;font-size:14px;display:block}
+.recent button:hover{background:var(--panel2)}
+.recent small{color:var(--muted);margin-right:4px}
+
+main{padding:22px clamp(14px,3vw,36px) 80px;max-width:1000px;width:100%}
+h1{font-size:clamp(22px,3vw,30px);line-height:1.25;margin:4px 0 6px}
+h2{font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}
+.crumb{font-size:14px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.crumb button{border:0;background:none;color:var(--accent);padding:0;text-decoration:underline}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+.lead{font-size:17px}
+dl.terms{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:8px 18px;margin:0}
+dl.terms dt{font-weight:700;font-family:ui-monospace,Consolas,monospace;font-size:14px;color:var(--accent)}
+dl.terms dd{margin:0}
+.codewrap{position:relative}
+pre{margin:0;background:var(--code-bg);color:var(--code-ink);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font:13.5px/1.55 ui-monospace,"Cascadia Mono",Consolas,monospace;tab-size:4}
+.copy{position:absolute;right:8px;top:8px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:3px 10px;font-size:12px;color:var(--muted)}
+.lang{position:absolute;right:92px;top:11px;font-size:11px;color:var(--muted);text-transform:uppercase}
+.tk-k{color:var(--k);font-weight:600}.tk-t{color:var(--ty)}.tk-s{color:var(--st)}.tk-n{color:var(--nu)}.tk-c{color:var(--cm);font-style:italic}.tk-p{color:var(--pp)}
+ul.bad{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+ul.bad li{background:var(--warn);border:1px solid var(--warn-line);border-radius:10px;padding:9px 12px 9px 38px;position:relative}
+ul.bad li::before{content:"⚠";position:absolute;left:12px;top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 13px;font-size:14px}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip small{color:var(--muted);margin-right:4px}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:28px;flex-wrap:wrap}
+.nav button{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 14px;text-align:left;max-width:48%}
+.nav button:hover{border-color:var(--accent)}
+.nav small{display:block;color:var(--muted)}
+.learned{margin-left:auto;display:inline-flex;gap:8px;align-items:center;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--panel)}
+.learned.on{border-color:var(--ok);color:var(--ok)}
+.titlerow{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.back{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 12px;margin-bottom:10px}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.res-week{margin:24px 0 8px;font-weight:700;display:flex;gap:10px;align-items:center}
+.res-week .num{background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:1px 10px;font-size:13px}
+.res{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:8px 0;box-shadow:var(--shadow)}
+.res:hover,.res.sel{border-color:var(--accent);background:var(--accent-soft)}
+.res b{font-size:17px}
+.res .meta{font-size:12px;color:var(--muted);margin-top:2px}
+.res .snip{color:var(--muted);margin-top:4px;font-size:14.5px}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.wcard{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.wcard:hover{border-color:var(--accent)}
+.wcard .num{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:0 9px;font-weight:700;font-size:13px;margin-bottom:6px}
+.wcard .sub{color:var(--muted);font-size:14px}
+.bar{height:6px;border-radius:6px;background:var(--panel2);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.foot{margin-top:40px;color:var(--muted);font-size:13px}
+.scrim{display:none}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  aside{position:fixed;left:0;top:62px;width:min(320px,88vw);z-index:30;transform:translateX(-105%);transition:transform .2s;box-shadow:var(--shadow)}
+  body.menu aside{transform:none}
+  body.menu .scrim{display:block;position:fixed;inset:62px 0 0 0;background:rgba(0,0,0,.4);z-index:25}
+  #menuBtn{display:grid}
+  .brand span.t{display:none}
+  dl.terms{grid-template-columns:1fr}
+  .nav button{max-width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{header,aside,.copy,.nav,.back{display:none}.layout{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <button class="iconbtn" id="menuBtn" aria-label="Мәзір">☰</button>
+  <button class="brand" id="home" aria-label="Басты бет"><span class="logo">CS50</span><span class="t">Мемориал</span></button>
+  <div class="search" id="searchBox" role="search">
+    <span class="ico" aria-hidden="true">🔍</span>
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Іздеу: malloc, указатель, екілік іздеу, argv…" aria-label="Іздеу">
+    <button class="clear" id="clr" aria-label="Тазалау">✕</button>
+    <span class="kbd">Ctrl K</span>
+  </div>
+  <button class="iconbtn" id="theme" aria-label="Тақырыпты ауыстыру" title="Қараңғы / жарық">🌓</button>
+</header>
+<div class="layout">
+  <aside id="side" aria-label="Мазмұны"></aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div class="scrim" id="scrim"></div>
+
+<script>
+// CS50 Part 1 — жады мұражайы. 1–3 апта.
+const c = String.raw;
+const WEEKS = [
+  { n: 1, name: "Scratch және есептеу ойлау", sub: "алгоритм, биттер, Scratch блоктары" },
+  { n: 2, name: "C тіліне кіріспе", sub: "компиляция, типтер, шарттар, циклдар, функциялар" },
+  { n: 3, name: "Массивтер және жолдар", sub: "string, argv, шифрлар, мәтін өңдеу" },
+  { n: 4, name: "Алгоритмдер", sub: "іздеу, сұрыптау, Big O, рекурсия" },
+  { n: 5, name: "Жады", sub: "көрсеткіштер, malloc, стек/heap, файлдар" },
+  { n: 6, name: "Деректер құрылымы", sub: "struct, байланысқан тізім, хеш-кесте" }
+];
+const T1 = [
+/* ================= 1 АПТА ================= */
+{ id: "w1-algo", w: 1, t: "Алгоритм, псевдокод, абстракция",
+  tags: "algorithm алгоритм алгоритмы pseudocode псевдокод абстракция abstraction decomposition декомпозиция есептеу ойлау computational thinking input output кіру шығу телефон кітабы phone book",
+  s: "Алгоритм — есепті шешудің қадамдық нұсқауы: кіріс (input) → өңдеу → шығыс (output). Үлкен есепті кішкентай бөліктерге бөліп (декомпозиция), ұсақ детальдарды жасырып (абстракция) шешеміз. Псевдокод — тілге байланбаған, адамша жазылған қадамдар.",
+  terms: [["Алгоритм","қадамдық нұсқау, нақты және соңғы (бір мәнді)"],["Псевдокод","код тілінде емес, жай сөзбен жазылған алгоритм"],["Абстракция","күрделі бөлшекті атпен жасырып, жоғары деңгейде ойлау"],["Декомпозиция","есепті ұсақ бөліктерге бөлу"],["Correctness / Design / Style","CS50 бағалайтын 3 қасиет: дұрыс, жақсы құрылған, оқылымды"]],
+  code: { l: "txt", c: c`Телефон кітабынан есім іздеу (псевдокод, екілік іздеу):
+1  Кітапты ортасынан аш
+2  Егер адам ортада тұрса -> табылды
+3  Әйтпесе, егер есім алфавит бойынша ертерек -> сол жақ жартысын ал
+4  Әйтпесе -> оң жақ жартысын ал
+5  1-қадамға оралу (жартысымен)` },
+  bad: ["Алгоритмде 'сыйымсыз' қадам қалдыру (мысалы, бос кітап жағдайы) — шеткі жағдайларды (edge cases) ұмытпа.", "Псевдокодты тым ұсақ немесе тым жалпы жазу."],
+  rel: ["w4-binary","w1-funcs"] },
+
+{ id: "w1-binary", w: 1, t: "Биттер, екілік жүйе, ASCII, Unicode, RGB",
+  tags: "binary бинарный екілік bit бит byte байт ascii unicode utf-8 rgb pixel пиксель 0 1 decimal ондық base-2 emoji эмодзи letters сандар кодтау encoding",
+  s: "Компьютер тек 0 және 1 (бит) түсінеді. 8 бит = 1 байт (0…255). Сан 2-нің дәрежелерімен жазылады: 101₂ = 4+0+1 = 5. Әріптер сандармен кодталады: ASCII ('A'=65, 'a'=97, '0'=48), Unicode кез келген тілді, эмодзиді қамтиды (UTF-8). Түс = RGB: қызыл, жасыл, көк әрқайсысы 0–255.",
+  terms: [["bit","0 немесе 1, ақпараттың ең кіші бірлігі"],["byte","8 бит, 256 мән (0–255)"],["ASCII","әріп↔сан кестесі: 'A'=65, 'a'=97, '0'=48, ' '=32"],["Unicode","миллиондаған таңбаның жалпы кестесі; UTF-8 — кодтау тәсілі"],["RGB","3 байт = түс: (255,0,0) қызыл"],["n бит","2ⁿ түрлі мән: 3 бит -> 8 сан (0–7)"]],
+  code: { l: "txt", c: c`Екілік -> ондық:  1101  = 8 + 4 + 0 + 1 = 13
+Ондық -> екілік:  13 = 8+4+1 -> 1101
+Разрядтар: 128 64 32 16 8 4 2 1
+
+'A' = 65 = 01000001
+'a' = 'A' + 32   (кіші/үлкен әріп арасы 32)
+'7' - '0' = 7    (таңба -> сан)` },
+  bad: ["'5' (таңба, ASCII 53) пен 5 (сан) бірдей деп ойлау.", "Overflow: 8 битке 256 сыймайды (255 + 1 = 0)."],
+  rel: ["w2-overflow","w3-ctype","w5-hex"] },
+
+{ id: "w1-scratch-ui", w: 1, t: "Scratch негіздері: спрайт, блок, сахна",
+  tags: "scratch скретч sprite спрайт stage сахна block блок costume костюм sound дыбыс motion looks pen drag drop сүйреу блоктар визуалды",
+  s: "Scratch — блоктарды сүйреп құрастыратын визуалды бағдарламалау ортасы. Сахнада спрайттар (кейіпкерлер) әрекет етеді. Әр спрайтқа скрипт жазылады. Блоктар түрлері: Motion (қозғалыс), Looks (көрініс), Sound, Events, Control, Sensing, Operators, Variables, My Blocks.",
+  terms: [["Sprite","сахнадағы кейіпкер/объект; өз скрипті бар"],["Stage","фон; өз скрипті бар"],["Costume","спрайттың кескіні (анимация үшін ауыстырылады)"],["Script","бір-біріне жалғанған блоктар тізбегі"],["Coordinates","x: -240…240, y: -180…180, орталық (0,0)"]],
+  code: { l: "scratch", c: c`when green flag clicked
+go to x: 0 y: 0
+say [Сәлем, CS50!] for 2 seconds
+repeat 10
+  move 10 steps
+  next costume` },
+  bad: ["Скрипті қате спрайтқа жазу.", "Қозғалыс жылдамдығын 'wait' блогынсыз қою — анимация көрінбей қалады."],
+  rel: ["w1-events","w1-loops"] },
+
+{ id: "w1-loops", w: 1, t: "Циклдар: forever, repeat, repeat until",
+  tags: "loop цикл циклдар forever repeat until қайталау бесконечный повторить while for итерация iteration",
+  s: "Цикл — әрекетті қайталау. Scratch-та: repeat N (N рет), forever (мәңгі), repeat until <шарт> (шарт орындалғанша). Бір әрекетті көшіріп қоймай, циклге ор — код қысқа әрі дұрыс болады.",
+  terms: [["forever","шексіз цикл, тоқтатуға болмайды (тек stop)"],["repeat n","нақты рет қайталайды"],["repeat until","шарт ақиқат болғанша қайталайды"],["Iteration","циклдің бір айналымы"]],
+  code: { l: "scratch", c: c`forever
+  if <touching [Мысық]?> then
+    say [Мяу!] for 1 seconds
+  end
+  move 5 steps
+  if on edge, bounce` },
+  bad: ["repeat блогында бір ғана әрекетті көшіріп (copy-paste) қою — цикл қолдан.", "repeat until шарты ешқашан ақиқат болмайды -> шексіз цикл."],
+  rel: ["w2-loops","w1-cond"] },
+
+{ id: "w1-cond", w: 1, t: "Шарттар: if, if-else",
+  tags: "condition шарт условие if else если иначе branch тармақ boolean ақиқат жалған true false сравнение comparison",
+  s: "Шарт бағдарламаға шешім қабылдатады: if <шарт> онда {…}, әйтпесе {…}. Бірнеше шарт 'else if' тізбегі арқылы тексеріледі. Шарттың нәтижесі тек true немесе false.",
+  terms: [["if","шарт ақиқат болса ғана орындалады"],["if-else","екі жолдың бірі міндетті орындалады"],["Nested if","шарт ішіндегі шарт"],["Branch","бағдарламаның тармақталуы"]],
+  code: { l: "scratch", c: c`ask [Жасың нешеде?] and wait
+if <(answer) < 18> then
+  say [Кәмелетке толмаған]
+else
+  say [Ересек]
+end` },
+  bad: ["Шарттарды тізбектеп, бір-біріне қайшы қою (бірінші шарт барлығын ұстап алады).", "Шеткі мәнді ұмыту (< пен ≤ айырмасы)."],
+  rel: ["w1-bool","w2-cond"] },
+
+{ id: "w1-vars", w: 1, t: "Айнымалылар (Variables)",
+  tags: "variable айнымалы переменная set change score ұпай счет memory жад хранение значение value",
+  s: "Айнымалы — мән сақтайтын атаулы жәшік. Scratch-та 'set [score] to 0', 'change [score] by 1'. Бағдарлама ойын ұпайы, таймер, енгізілген жауап сияқты мәндерді айнымалыда ұстайды.",
+  terms: [["set","айнымалыға мән тағайындау"],["change by","мәнді өзгерту (+/-)"],["Initialize","басында бастапқы мән беру (set score to 0)"],["answer","ask блогының жауабы сақталатын жүйелік айнымалы"]],
+  code: { l: "scratch", c: c`when green flag clicked
+set [score] to 0
+repeat until <(score) = 10>
+  change [score] by 1
+end
+say (join [Ұпай: ] (score))` },
+  bad: ["Бастапқы мән бермеу — алдыңғы ойыннан қалған мән сақталып қалады.", "'for this sprite only' пен 'for all sprites' айырмасын шатастыру."],
+  rel: ["w2-types","w2-vars-ops"] },
+
+{ id: "w1-funcs", w: 1, t: "Өз блоктарың (функциялар) — My Blocks",
+  tags: "function функция custom block my blocks параметр parameter argument аргумент абстракция abstraction meow мяу reuse қайта қолдану процедура",
+  s: "Функция — атымен шақырылатын қайталанатын код үзігі. Scratch-та 'Make a Block'. Параметрлер блокқа сырттан мән береді (мысалы, 'meow n times'). Функция код қайталануын азайтады, оқылымдылықты арттырады.",
+  terms: [["Function","атымен аталған код блогы"],["Parameter / argument","функцияға берілетін кіріс мән"],["Abstraction","'қалай істейді' емес, 'не істейді' деп ойлау"],["Reuse","бір рет жазып, көп рет қолдану"]],
+  code: { l: "scratch", c: c`define meow (n) times
+repeat (n)
+  play sound [Meow] until done
+  wait 1 seconds
+
+when green flag clicked
+meow (3) times` },
+  bad: ["Бір кодты 3 жерге көшіру орнына функция жасамау.", "Параметр атын мағынасыз қою (x, y1)."],
+  rel: ["w2-func","w1-algo"] },
+
+{ id: "w1-bool", w: 1, t: "Логикалық өрнектер: and, or, not, салыстыру",
+  tags: "boolean логика bool and or not және немесе емес logical expression сравнение comparison operator оператор equals тең true false",
+  s: "Логикалық өрнек нәтижесі true/false. Салыстыру: <, >, =. Біріктіру: <A> and <B> (екеуі де ақиқат), <A> or <B> (кемінде біреуі), not <A> (қарама-қарсы). Күрделі шартты бөліп жазу оқуды жеңілдетеді.",
+  terms: [["and","екі шарт та true болса ғана true"],["or","кемінде біреуі true болса true"],["not","true ↔ false"],["Boolean","тек true/false болатын мән түрі"]],
+  code: { l: "scratch", c: c`if <<(x) > 0> and <(x) < 10>> then
+  say [x 0 мен 10 аралығында]
+end
+if <not <touching [edge]?>> then
+  move 10 steps
+end` },
+  bad: ["'0 < x < 10' деп жазу — қосарлы салыстыру жоқ, екі шартқа бөліп 'and' қосу керек.", "or мен and-ті шатастыру."],
+  rel: ["w2-cond","w1-cond"] },
+
+{ id: "w1-events", w: 1, t: "Оқиғалар, broadcast және ағындар (threads)",
+  tags: "event оқиға событие broadcast хабар сообщение thread ағын поток parallel параллель when green flag key pressed клавиша ойын game сигнал",
+  s: "Оқиға — бағдарламаға әсер ететін сигнал: жасыл жалауша, пернені басу, спрайтты басу. 'broadcast' блогы бір спрайттан басқасына хабар жібереді. Бір уақытта бірнеше скрипт жарыса жұмыс істей алады (threads) — бұл Scratch-та автоматты.",
+  terms: [["Event","бағдарламаны іске қосатын сигнал"],["broadcast / when I receive","спрайттар арасындағы хабарлама"],["Thread","параллель орындалатын скрипт"],["Hat block","скриптті бастайтын блок (when …)"]],
+  code: { l: "scratch", c: c`// Спрайт 1
+when [space] key pressed
+broadcast [секіру]
+
+// Спрайт 2
+when I receive [секіру]
+change y by 50
+wait 0.3 seconds
+change y by -50` },
+  bad: ["Бір айнымалыны бірнеше параллель скриптте өзгерту — күтпеген нәтиже (race).", "broadcast атын қате жазу — ештеңе болмайды."],
+  rel: ["w1-scratch-ui"] },
+
+/* ================= 2 АПТА ================= */
+{ id: "w2-compile", w: 2, t: "Компиляция: source code -> machine code, clang, make",
+  tags: "compile компиляция компилятор compiler clang make gcc source code machine code preprocess assemble link linker нәтиже ./hello исходный код машинный код терминал terminal command line cd ls mkdir",
+  s: "C — компиляцияланатын тіл: сен жазған source code-ты компьютер тікелей түсінбейді, оны машиналық кодқа (0 мен 1) аударатын компилятор (clang) керек. CS50-да: 'make hello' (компиляциялау) және './hello' (іске қосу). Компиляция 4 кезеңнен тұрады: preprocessing, compiling, assembling, linking.",
+  terms: [["Compiler","жоғары деңгейлі кодты машиналық кодқа аударады (clang)"],["Preprocessing","#include жолдарын ауыстырады (кітапхана кодын қосады)"],["Compiling","C -> assembly"],["Assembling","assembly -> 0 және 1"],["Linking","өз кодың + кітапхана кодтары = бір орындалатын файл"],["make","clang-ты дұрыс жалаулармен шақырады"],["Terminal","cd, ls, mkdir, rm, cp, mv командалары"]],
+  code: { l: "sh", c: c`code hello.c        # файл ашу/жасау
+make hello          # компиляциялау
+./hello             # іске қосу
+clang -o hello hello.c -lcs50   # қолмен компиляция, -l = кітапхана
+ls  cd  mkdir  rm  cp  mv       # негізгі терминал командалары` },
+  bad: ["'./' жазбау: 'hello' орнына './hello' (ағымдағы қалтадан іске қосу).", "Код өзгерген соң қайта make жасамау — ескі нұсқа жұмыс істей береді.", "'make hello.c' деп .c қосып жазу — қате, тек 'make hello'."],
+  rel: ["w2-hello","w2-debug"] },
+
+{ id: "w2-hello", w: 2, t: "Hello, world: #include, main, printf",
+  tags: "hello world main printf include stdio.h stdio standard input output \\n newline жол ауыстыру int main(void) return 0 semicolon нүктелі үтір бірінші бағдарлама",
+  s: "C бағдарламасы main функциясынан басталады. printf — экранға шығару; format жолының ішінде \\n жаңа жолға өтеді. #include <stdio.h> printf-ті қолдануға рұқсат береді. Әр нұсқау ';' -мен аяқталады.",
+  terms: [["main","бағдарламаның кіру нүктесі"],["#include","басқа файлдың (кітапхананың) мазмұнын қосады"],["printf","форматталған шығару"],["\\n","жаңа жол таңбасы"],["return 0","main сәтті аяқталды дегенді білдіреді"]],
+  code: { l: "c", c: c`#include <stdio.h>
+
+int main(void)
+{
+    printf("hello, world\n");
+}` },
+  bad: ["Нүктелі үтірді (;) ұмыту — ең жиі қате.", "\\n жазбау — шығыс келесі промптпен жабысып қалады.", "stdio.h қоспау: 'implicitly declaring function printf'."],
+  rel: ["w2-compile","w2-types"] },
+
+{ id: "w2-types", w: 2, t: "Деректер типтері және printf форматтары",
+  tags: "type тип data types int float double char bool string long printf format specifier %d %i %f %c %s %li %lld %p размер size sizeof байт bytes format спецификатор",
+  s: "Әр айнымалының типі бар: int (бүтін, 4 байт, ±2 млрд), long (8 байт), float (нақты сан, 4 байт), double (дәлірек нақты, 8 байт), char (1 таңба, 1 байт), bool (true/false, <stdbool.h>), string (CS50: char* — мәтін). printf-те әр типтің өз форматы бар.",
+  terms: [["int","бүтін сан, 4 байт: %i / %d"],["float / double","нақты сан: %f"],["char","бір таңба 'a' (апострофпен), 1 байт: %c"],["string","мәтін \"abc\" (қос тырнақпен): %s"],["long","үлкен бүтін: %li"],["bool","true/false (stdbool.h немесе cs50.h)"],["sizeof","типтің байт көлемі"]],
+  code: { l: "c", c: c`int   n = 5;       printf("%i\n", n);
+float x = 3.14f;    printf("%f\n", x);      // 3.140000
+printf("%.2f\n", x);                         // 3.14
+char  c = 'A';      printf("%c %i\n", c, c); // A 65
+string s = "hi";    printf("%s\n", s);
+printf("%lu\n", sizeof(int));                // 4` },
+  bad: ["Жолды (string) 'қос' емес 'жалғыз' тырнақпен жазу: 'hello' — қате.", "%d-ге float беру, форматтар мен аргумент санының сәйкессіздігі.", "char мен string-ті шатастыру: 'a' ≠ \"a\"."],
+  rel: ["w2-vars-ops","w3-strings","w1-binary"] },
+
+{ id: "w2-vars-ops", w: 2, t: "Айнымалылар мен операторлар: +, -, *, /, %, ++",
+  tags: "variable айнымалы operator оператор arithmetic modulo mod % remainder қалдық integer division бүтін бөлу truncation кесу ++ -- += -= *= type cast casting (float) приведение типов",
+  s: "Айнымалы жариялау: int x = 5;. Операторлар: + - * / және % (бөлгеннен қалған қалдық). Екі int бөлінсе нәтиже де int (бөлшек кесіледі): 1/2 = 0. Нақты нәтиже үшін біреуін float-қа айналдыру: (float) a / b. Қысқа жазу: x += 1, x++.",
+  terms: [["%","модуль: 7 % 3 = 1; жұп/тақ тексеру, циклдік есептер"],["Integer division","int / int = int; 5/2 = 2"],["Type cast","(float) x — типті уақытша өзгерту"],["x++","x = x + 1"],["+=, -=, *=","қысқа жазу: x += 3"]],
+  code: { l: "c", c: c`int a = 7, b = 2;
+printf("%i\n", a / b);          // 3   (кесілді)
+printf("%f\n", (float) a / b);  // 3.500000
+printf("%i\n", a % b);          // 1
+if (a % 2 == 0) printf("жұп\n");
+
+int x = 5;
+x++;        // 6
+x *= 2;     // 12` },
+  bad: ["Бүтін бөлуде бөлшек күту: 1/3 = 0, (float) cast бөлуден БҰРЫН жасалуы керек.", "'=' (меншіктеу) пен '==' (салыстыру) шатастыру.", "% тек бүтін сандар үшін."],
+  rel: ["w2-overflow","w2-cond"] },
+
+{ id: "w2-overflow", w: 2, t: "Integer overflow және float дәлсіздігі",
+  tags: "overflow переполнение truncation кесу precision дәлдік float imprecision 0.1 INT_MAX y2k boeing 2147483647 double long unsigned limits шектеу дәлсіздік",
+  s: "Тип шектеулі: int ең көбі ≈ 2 147 483 647; одан асса 'айналып' теріс сан болады (overflow). Нақты сандар (float/double) екілік жүйеде дәл сақталмайды: 0.1 шамамен ғана сақталады. Сондықтан float-ты == арқылы салыстыруға болмайды.",
+  terms: [["Overflow","мән типтің сыйымдылығынан асып, 'айналып кетуі'"],["Imprecision","float шектеулі бит -> дәл емес бөлшек"],["INT_MAX","int-тің ең үлкен мәні (limits.h)"],["Y2K","жылды 2 санмен сақтау қатесі (классикалық мысал)"],["unsigned","тек оң сандар -> екі есе кең диапазон"]],
+  code: { l: "c", c: c`int n = 2147483647;
+n = n + 1;                 // overflow -> -2147483648
+
+printf("%.20f\n", 0.1);    // 0.10000000149011611938 (float)
+double d = 0.1 + 0.2;
+if (d == 0.3) { }          // ЖАЛҒАН! Дәлсіздік
+// дұрысы: if (fabs(d - 0.3) < 1e-9)` },
+  bad: ["Факториал/ықтималдық есептерінде int жеткілікті деп ойлау — long немесе double керек.", "float-ты == -мен салыстыру."],
+  rel: ["w1-binary","w2-types"] },
+
+{ id: "w2-cond", w: 2, t: "Шарттар: if, else if, else, switch, ?:",
+  tags: "condition шарт условие if else if switch case break default ternary ?: логикалық && || ! and or not == != <= >= comparison салыстыру short-circuit",
+  s: "if (шарт) {…} else if (шарт) {…} else {…}. Салыстыру: == != < > <= >=. Логика: && (және), || (немесе), ! (емес). Бір айнымалыны көп мәнмен тексеру үшін switch ыңғайлы (әр case соңында break). Тернарлық: шарт ? a : b.",
+  terms: [["&&","және (екеуі де true)"],["||","немесе"],["!","теріске шығару"],["switch / case / break","көп таңдау; break болмаса келесі case-ке 'құлайды'"],["?:","қысқа if-else өрнегі"]],
+  code: { l: "c", c: c`int x = get_int("x: ");
+if (x < 0)           printf("теріс\n");
+else if (x == 0)     printf("нөл\n");
+else                 printf("оң\n");
+
+if (x >= 10 && x <= 20) printf("10..20\n");   // 10 <= x <= 20 деп жазуға болмайды
+
+printf("%s\n", x % 2 == 0 ? "жұп" : "тақ");` },
+  bad: ["if (x = 5) — меншіктеу, салыстыру емес (== керек).", "switch-те break ұмыту.", "'else if' орнына бірнеше бөлек if -> бірнеше блок орындалуы мүмкін."],
+  rel: ["w1-cond","w2-loops"] },
+
+{ id: "w2-loops", w: 2, t: "Циклдар: while, for, do-while",
+  tags: "loop цикл while for do while do-while break continue counter санауыш i++ infinite бесконечный шексіз iteration итерация nested вложенный қосарлы",
+  s: "while (шарт) — шарт true болғанша; for (i=0; i<n; i++) — белгілі рет; do { } while (шарт) — кемінде бір рет орындалады (пайдаланушыдан дұрыс енгізу алғанша сұрауға тамаша). break — циклдан шығу, continue — келесі айналымға өту. CS50-да санау әдетте 0-ден басталады.",
+  terms: [["for","инициализация; шарт; қадам"],["while","алдымен шарт тексеріледі"],["do-while","алдымен орындалады, содан кейін шарт тексеріледі"],["break / continue","циклды үзу / келесі айналымға өту"],["Off-by-one","шекті бір-ге қате алу (< пен <=)"]],
+  code: { l: "c", c: c`for (int i = 0; i < 3; i++)
+{
+    printf("meow\n");
+}
+
+int n;
+do
+{
+    n = get_int("Size: ");
+}
+while (n < 1);       // 1-ден кіші болса қайта сұрайды` },
+  bad: ["Off-by-one: i <= n орнына i < n (немесе керісінше).", "Шексіз цикл: айнымалы өзгермейді (i++ ұмыттың).", "for-дың соңына ';' қою: for (...); { } — цикл бос орындалады."],
+  rel: ["w1-loops","w2-mario","w3-arrays"] },
+
+{ id: "w2-func", w: 2, t: "Функциялар: прототип, return, void, scope",
+  tags: "function функция prototype прототип return void parameter параметр argument аргумент scope область видимости local global локал main declaration декларация call шақыру",
+  s: "Функция: қайтару_типі аты(параметрлер) { … return …; }. Егер ештеңе қайтармаса — void. C кодты жоғарыдан төмен оқиды, сондықтан функция шақырылмас бұрын жарияланған (прототип) болуы керек немесе main-нен жоғары жазылуы тиіс. Айнымалы тек өз {…} блогында көрінеді (scope).",
+  terms: [["Prototype","функцияның алдын ала жариялануы: int add(int a, int b);"],["return","мән қайтарып, функцияны аяқтайды"],["void","ештеңе қайтармайды / параметрсіз"],["Scope","айнымалының көріну аймағы"],["Pass by value","функцияға мәннің көшірмесі беріледі"]],
+  code: { l: "c", c: c`#include <stdio.h>
+
+int square(int n);              // прототип
+
+int main(void)
+{
+    printf("%i\n", square(5));  // 25
+}
+
+int square(int n)
+{
+    return n * n;
+}` },
+  bad: ["Прототипсіз төменде жазылған функцияны шақыру.", "int қайтаруы тиіс функцияда return ұмыту.", "Функция ішінде int-ті өзгертіп, сыртқы айнымалы өзгереді деп ойлау (көшірме өзгереді; pointer керек)."],
+  rel: ["w1-funcs","w5-swap"] },
+
+{ id: "w2-cs50lib", w: 2, t: "CS50 кітапханасы: get_int, get_string, get_float",
+  tags: "cs50.h cs50 library кітапхана get_int get_string get_float get_char get_long get_double input енгізу scanf string typedef",
+  s: "cs50.h — оқуға арналған көмекші кітапхана: get_int(\"сұрақ\"), get_string, get_float, get_char, get_long. Дұрыс емес енгізсе қайта сұрайды. Ол string деп char* типіне ат берген. Нағыз C-де енгізу scanf-пен жасалады (қауіпті, жады өзің басқарасың).",
+  terms: [["get_int","бүтін сан сұрайды, қате болса қайталайды"],["get_string","жол оқиды (жадыны автоматты бөледі)"],["string","cs50.h-тағы char* -тың лақап аты"],["scanf","нағыз C енгізу функциясы"]],
+  code: { l: "c", c: c`#include <cs50.h>
+#include <stdio.h>
+
+int main(void)
+{
+    string name = get_string("Атың кім? ");
+    int age = get_int("Жасың? ");
+    printf("%s, %i жас\n", name, age);
+}` },
+  bad: ["#include <cs50.h> қоспау.", "Компиляцияда -lcs50 жоқ (make мұны өзі істейді).", "get_int-ке мәтін енгізіп, бағдарлама құлайды деп ойлау — ол қайта сұрайды."],
+  rel: ["w2-types","w5-strings-ptr"] },
+
+{ id: "w2-debug", w: 2, t: "Debugging: printf, debug50, rubber duck",
+  tags: "debug debugging қатені іздеу отладка bug қате error warning ескерту breakpoint debug50 printf rubber duck резиновая утка help50 style50 check50 submit50 compile error segmentation fault",
+  s: "Қатені табу тәсілдері: (1) printf-пен мәндерді шығару; (2) debug50 — breakpoint қойып, қадамдап жүру, айнымалыларды көру; (3) rubber duck — кодты дауыстап түсіндіру; (4) help50 — компилятор қатесін түсіндіреді; (5) check50 — дұрыстық тексеру, style50 — стиль.",
+  terms: [["Breakpoint","орындау тоқтайтын жол"],["debug50","CS50 визуалды отладчигі"],["Step over / into","келесі жолға өту / функция ішіне кіру"],["check50 / style50 / help50","тексеру / стиль / қатені түсіндіру"],["Rubber duck","мәселені басқаға (үйрекке) түсіндіру арқылы шешу"]],
+  code: { l: "sh", c: c`help50 make hello      # компилятор қатесін түсіндіру
+debug50 ./hello         # breakpoint-пен қадамдап жүру
+check50 cs50/problems/2024/x/hello
+style50 hello.c` },
+  bad: ["Қате хабарламасының ЕҢ БІРІНШІ жолын оқымай, соңғысына қарау.", "Бірден көп өзгеріс жасау — қай өзгеріс көмектескенін білмейсің.", "Test жасамау: шеткі жағдайлар (0, бос жол, ең үлкен мән)."],
+  rel: ["w2-compile","w5-valgrind"] },
+
+{ id: "w2-mario", w: 2, t: "Мысал: пирамида салу (қосарлы цикл)",
+  tags: "mario pyramid пирамида nested loop қосарлы цикл вложенные циклы hash # grid сетка draw рисование row column жол баған height биіктік",
+  s: "Қосарлы цикл: сыртқы цикл — жолдар, ішкі цикл — сол жолдағы таңбалар. Пирамида үшін i-ші жолда бос орындар (n - i - 1) және '#' таңбалары (i + 1).",
+  terms: [["Nested loop","цикл ішіндегі цикл"],["Row / column","жол / баған"],["Do-while validation","биіктік 1-ден кіші болса қайта сұрау"]],
+  code: { l: "c", c: c`int n;
+do { n = get_int("Height: "); } while (n < 1);
+
+for (int row = 0; row < n; row++)
+{
+    for (int s = 0; s < n - row - 1; s++) printf(" ");
+    for (int h = 0; h < row + 1; h++)     printf("#");
+    printf("\n");
+}` },
+  bad: ["Жолдың соңында \\n қоймау.", "Бос орындар санын n - row емес, n - row - 1 деп алу керек (off-by-one).", "Сыртқы мен ішкі цикл айнымалысына бір ат беру (i, i)."],
+  rel: ["w2-loops"] },
+
+/* ================= 3 АПТА ================= */
+{ id: "w3-arrays", w: 3, t: "Массивтер (arrays)",
+  tags: "array массив тізбек index индекс element элемент int arr[] size өлшем length ұзындық zero-based 0 index out of bounds шек сыртында sizeof average орташа",
+  s: "Массив — бірдей типті мәндердің жадыдағы қатар орналасқан тізбегі: int scores[3] = {72, 73, 33};. Индекс 0-ден басталады, соңғы элемент индексі n-1. Массивтің ұзындығын C өзі есте сақтамайды — өзің бөлек айнымалыда ұстайсың. Шекарадан шығу (scores[3]) — жад қатесі.",
+  terms: [["Index","элемент нөмірі, 0-ден басталады"],["Element","массивтің бір мәні"],["Size","элемент саны; C сақтамайды"],["Out of bounds","индекс 0…n-1 аралығынан шығу -> segfault/ақау"],["Contiguous","жадыда қатар орналасқан"]],
+  code: { l: "c", c: c`const int N = 3;
+int scores[N];
+scores[0] = 72; scores[1] = 73; scores[2] = 33;
+
+float sum = 0;
+for (int i = 0; i < N; i++) sum += scores[i];
+printf("Average: %.1f\n", sum / N);
+
+int counts[26] = {0};    // әріптерді санау: counts[c - 'a']++` },
+  bad: ["scores[N] — шекарадан бір артық (off-by-one).", "Массивті басқа массивке '=' арқылы көшіру — жұмыс істемейді (цикл керек).", "Массивке бастапқы мән бермеу — қоқыс (garbage) мәндер."],
+  rel: ["w3-strings","w3-array-func","w4-linear"] },
+
+{ id: "w3-array-func", w: 3, t: "Массивті функцияға беру (pass by reference)",
+  tags: "array function массив функция pass by reference по ссылке pass by value көшірме param int arr[] length size параметр өзгерту modify",
+  s: "int, float сияқты қарапайым типтер функцияға көшірме болып беріледі. Ал массив — көшірілмейді: функция массивтің өзін (бастапқы адресін) алады. Сондықтан функция ішінде массивті өзгертсең, түпнұсқа өзгереді. Ұзындықты бөлек параметр етіп беру керек.",
+  terms: [["Pass by value","мәннің көшірмесі"],["Pass by reference","түпнұсқаға сілтеме (массивтерде солай)"],["Length parameter","ұзындықты бөлек беру"]],
+  code: { l: "c", c: c`void reset(int arr[], int n)
+{
+    for (int i = 0; i < n; i++) arr[i] = 0;   // түпнұсқа өзгереді
+}
+
+int main(void)
+{
+    int a[3] = {1, 2, 3};
+    reset(a, 3);          // a = {0, 0, 0}
+}` },
+  bad: ["Функция ішінде sizeof(arr) -> массив емес, көрсеткіш өлшемі шығады; ұзындықты өзің бер.", "Түпнұсқаны өзгертпеймін деп ойлап, массивті бұзып алу."],
+  rel: ["w3-arrays","w5-pointers","w2-func"] },
+
+{ id: "w3-strings", w: 3, t: "Жолдар (strings) және '\\0' белгісі",
+  tags: "string жол строка char array null terminator \\0 NUL strlen length ұзындық s[i] character таңба text мәтін end of string нөл символ жолдың соңы",
+  s: "Жол — char массиві, соңында міндетті түрде '\\0' (NUL) таңбасы тұрады. \"hi\" жадыда: 'h' 'i' '\\0' (3 байт). Жолдың таңбаларына s[0], s[1]… арқылы қол жеткізуге болады. strlen('\\0'-ға дейінгі) ұзындықты береді (string.h).",
+  terms: [["'\\0'","NUL, жолдың аяқталғанын білдіретін таңба (мәні 0)"],["strlen","'\\0'-ға дейінгі таңба саны (өзін қоспағанда)"],["s[i]","i-ші таңба"],["char vs string","'a' бір таңба, \"a\" — екі байт ('a','\\0')"]],
+  code: { l: "c", c: c`#include <string.h>
+string s = get_string("s: ");
+
+// strlen-ді циклде әр айналымда шақырмау:
+for (int i = 0, n = strlen(s); i < n; i++)
+{
+    printf("%c\n", s[i]);
+}` },
+  bad: ["Циклде strlen(s)-ті әр рет шақыру — баяу (n алдын ала сақта).", "Жолды == -мен салыстыру (адрестерді салыстырады) -> strcmp керек.", "Өз char массивіне '\\0' қоюды ұмыту."],
+  rel: ["w3-string-h","w3-ctype","w5-strings-ptr"] },
+
+{ id: "w3-ctype", w: 3, t: "Таңбалар: ctype.h, ASCII арифметикасы",
+  tags: "ctype.h isalpha isdigit isupper islower isalnum isspace ispunct toupper tolower char arithmetic ascii 'a' 'A' 26 modulo таңба әріп сан тексеру letter digit",
+  s: "ctype.h-та таңбаны тексеретін функциялар: isalpha, isdigit, isupper, islower, isalnum, isspace, ispunct; түрлендіру: toupper, tolower. Таңба — шын мәнінде сан, сондықтан 'c - 'a'' әріптің реттік нөмірін (0–25) береді, ал 'a' + 3 = 'd'.",
+  terms: [["isalpha(c)","әріп пе?"],["isdigit(c)","цифр ма?"],["toupper / tolower","регистрді ауыстыру"],["c - 'a'","әріптің индексі 0…25"],["'0'…'9'","c - '0' = цифрдың мәні"]],
+  code: { l: "c", c: c`#include <ctype.h>
+
+char c = 'g';
+int idx = c - 'a';                 // 6
+char next = 'a' + (idx + 1) % 26;  // 'h'
+
+if (isupper(c)) { /* 'A'..'Z' */ }
+int digit = '7' - '0';             // 7` },
+  bad: ["Тек әріптерді өзгертіп, цифрлар мен тыныс белгілерін түзету (isalpha тексерісін ұмыту).", "Үлкен және кіші әріптерге бөлек база ('A' / 'a') қолданбау.", "isalpha-ға шығыс 0/1 емес, нөлге тең емес мән қайтарады — тек 'if' ішінде қолдан."],
+  rel: ["w3-caesar","w3-subst","w1-binary"] },
+
+{ id: "w3-string-h", w: 3, t: "string.h: strlen, strcmp, strcpy, strcat",
+  tags: "string.h strlen strcmp strcpy strcat strncpy compare салыстыру сравнение жолдарды copy көшіру concatenate біріктіру strstr atoi atof стандарттық библиотека stdlib",
+  s: "Жолдарды == -мен салыстыруға болмайды (ол адрестерді салыстырады). strcmp(a, b) 0 қайтарса, жолдар тең. strcpy жолды көшіреді (қабылдаушыда орын жеткілікті болуы керек). atoi (stdlib.h) жолды int-ке айналдырады.",
+  terms: [["strlen(s)","ұзындық"],["strcmp(a,b)","0: тең; <0: a < b; >0: a > b (алфавит бойынша)"],["strcpy(dst, src)","src-ті dst-ға көшіру ('\\0'-ды қоса)"],["strcat","жолдың соңына жалғау"],["atoi","\"123\" -> 123 (stdlib.h)"]],
+  code: { l: "c", c: c`#include <string.h>
+#include <stdlib.h>
+
+if (strcmp(a, b) == 0) printf("тең\n");   // a == b ЕМЕС!
+
+char buf[20];
+strcpy(buf, "cs50");
+int n = atoi("42");     // 42` },
+  bad: ["if (s == \"yes\") — жұмыс істемейді, strcmp қолдан.", "strcpy-ге аз орын (buffer overflow).", "strcmp нәтижесін 'true' деп алу: теңдік = 0."],
+  rel: ["w3-strings","w5-copy","w5-pointers"] },
+
+{ id: "w3-argv", w: 3, t: "Командалық жол аргументтері: argc, argv",
+  tags: "argc argv command line argument аргумент командная строка main int main(int argc, char *argv[]) arg count vector key кілт ./caesar 13 atoi parameter",
+  s: "main(int argc, string argv[]) арқылы бағдарламаға іске қосқанда аргумент береміз: ./caesar 13 -> argc = 2, argv[0] = \"./caesar\", argv[1] = \"13\". argv-тің барлық элементтері жол, сондықтан санға айналдыру (atoi) қажет. Қате пайдалануда әдетте return 1 және usage хабарламасы.",
+  terms: [["argc","аргументтер саны (бағдарлама атын қоса)"],["argv[0]","бағдарламаның аты"],["argv[1]","бірінші аргумент (жол!)"],["Usage message","дұрыс қолдануды көрсететін хабар"]],
+  code: { l: "c", c: c`int main(int argc, string argv[])
+{
+    if (argc != 2)
+    {
+        printf("Usage: ./caesar key\n");
+        return 1;
+    }
+    int key = atoi(argv[1]);   // "13" -> 13
+    printf("key = %i\n", key);
+    return 0;
+}` },
+  bad: ["argv[1]-ді тексермей алу (argc == 1 болса -> құлайды).", "argv[1] сан деп ойлау, isdigit тексерусіз енгізіс.", "argc санына бағдарлама атын қоспау (арг. 1 болса argc = 2)."],
+  rel: ["w3-exit","w3-caesar","w3-string-h"] },
+
+{ id: "w3-exit", w: 3, t: "Exit code: return 0 және return 1",
+  tags: "exit status exit code return 0 return 1 error қате успех success main завершение echo $? шығу коды failure",
+  s: "main-нің қайтарған мәні — бағдарламаның шығу коды. 0 — сәтті, нөлден өзге (мысалы 1) — қате. Терминалда 'echo $?' соңғы бағдарламаның кодын көрсетеді. Дұрыс емес енгізуде бағдарламаны return 1 арқылы дереу тоқтат.",
+  terms: [["Exit status","0 — OK, ≠0 — қате"],["return 1","қатемен тоқтау"],["echo $?","шығу кодын көру"]],
+  code: { l: "c", c: c`if (argc != 2)
+{
+    printf("Usage: ./prog key\n");
+    return 1;     // қатемен шығу
+}
+...
+return 0;         // сәтті` },
+  bad: ["Қате болса да 0 қайтару — check50 өтпейді.", "main ішінде 'return 1' жазып, ал шығуды void функцияда істеуге тырысу (exit(1) керек)."],
+  rel: ["w3-argv"] },
+
+{ id: "w3-caesar", w: 3, t: "Үлгі шешім: Caesar шифры",
+  tags: "caesar цезарь шифр cipher encrypt шифрлау ciphertext plaintext key кілт rotate ./caesar mod 26 solved есеп шешім практика практикалық",
+  s: "Әр әріпті алфавит бойынша k орынға жылжыту: c' = (c - base + k) % 26 + base, мұндағы base — 'A' немесе 'a'. Әріп емес таңбалар өзгермейді. Кілт — командалық жолдағы сан.",
+  terms: [["Plaintext / ciphertext","ашық мәтін / шифрланған мәтін"],["Key","жылжыту шамасы k"],["Формула","(c - base + k) % 26 + base"],["Регистр сақталады","'A' және 'a' үшін бөлек base"]],
+  code: { l: "c", c: c`char rotate(char c, int k)
+{
+    if (isupper(c)) return (c - 'A' + k) % 26 + 'A';
+    if (islower(c)) return (c - 'a' + k) % 26 + 'a';
+    return c;            // әріп емес -> өзгермейді
+}
+
+// main: key = atoi(argv[1]); әр таңбаны rotate(plain[i], key)` },
+  bad: ["Цифр емес кілтті (мысалы 'abc') тексермеу -> usage + return 1.", "k үлкен болса (мысалы 100) '% 26' қажет, ол формулада бар.", "Тыныс белгілері мен бос орындарды шифрлап жіберу."],
+  rel: ["w3-ctype","w3-argv","w3-subst"] },
+
+{ id: "w3-subst", w: 3, t: "Үлгі шешім: Substitution шифры",
+  tags: "substitution алмастыру шифр cipher 26 key кілт alphabet алфавит duplicate қайталану unique validation check solved практика есеп argv",
+  s: "Кілт — 26 әріптен тұратын жол: i-ші әріп алфавиттің i-ші әрпінің орнын алмастырады. Кілтті тексеру: ұзындығы 26, барлығы әріп, қайталанбайды (counts[26] массивімен). Шифрлау: key[c - 'a'] үлкен/кіші әріпті сақтап.",
+  terms: [["Key validation","ұзындық=26, тек әріп, қайталану жоқ"],["Lookup","key[c - 'a'] — алмастыру"],["Case","регистрді сақтау (toupper/tolower)"]],
+  code: { l: "c", c: c`bool valid(string key)
+{
+    if (strlen(key) != 26) return false;
+    int seen[26] = {0};
+    for (int i = 0; i < 26; i++)
+    {
+        if (!isalpha(key[i])) return false;
+        int k = toupper(key[i]) - 'A';
+        if (seen[k]++) return false;      // қайталанды
+    }
+    return true;
+}
+
+char sub(char c, string key)
+{
+    if (isupper(c)) return toupper(key[c - 'A']);
+    if (islower(c)) return tolower(key[c - 'a']);
+    return c;
+}` },
+  bad: ["Регистрді ескермей, кілт әріптерін 'a'..'z' ретінде ғана қабылдау.", "Қайталануды тексермеу.", "Кілт ұзындығын тексермей, key[25]-ге қол жеткізу."],
+  rel: ["w3-caesar","w3-arrays","w3-argv"] },
+
+{ id: "w3-readability", w: 3, t: "Үлгі шешім: Readability (Coleman-Liau)",
+  tags: "readability coleman liau index grade level деңгей letters words sentences әріптер сөздер сөйлемдер formula 0.0588 L 0.296 S 15.8 round solved практика есеп оқылымдылық",
+  s: "Мәтін үшін: әріп (letters), сөз (words = бос орындар + 1), сөйлем (sentences = '.', '!', '?') санайсың. L = әріптер/сөздер·100, S = сөйлемдер/сөздер·100. Индекс = 0.0588·L − 0.296·S − 15.8, ең жақын бүтінге дөңгелектеп, <1 болса 'Before Grade 1', ≥16 болса 'Grade 16+'.",
+  terms: [["L","100 сөзге орта әріп саны"],["S","100 сөзге орта сөйлем саны"],["Индекс","0.0588*L - 0.296*S - 15.8"],["round","math.h, нәтижені дөңгелектеу"],["float cast","(float) letters / words * 100"]],
+  code: { l: "c", c: c`int letters = 0, words = 1, sentences = 0;
+for (int i = 0, n = strlen(text); i < n; i++)
+{
+    if (isalpha(text[i])) letters++;
+    else if (text[i] == ' ') words++;
+    else if (text[i]=='.' || text[i]=='!' || text[i]=='?') sentences++;
+}
+float L = (float) letters / words * 100;
+float S = (float) sentences / words * 100;
+int grade = round(0.0588 * L - 0.296 * S - 15.8);` },
+  bad: ["Бүтін бөлу: letters / words = 0 болып қалады -> (float) cast.", "words-ты 0-ден бастау (дұрысы 1, не бос орын саны + 1).", "-lm жалауын ұмыту (math.h round үшін; make мұны өзі қосады)."],
+  rel: ["w2-vars-ops","w3-ctype","w3-strings"] },
+
+{ id: "w3-scrabble", w: 3, t: "Үлгі шешім: Scrabble ұпайы",
+  tags: "scrabble ұпай points score letter values POINTS array [1,3,3,2,1,4...] compare winner player 1 player 2 tie draw solved практика есеп",
+  s: "26 әріптің ұпайы массивте (POINTS): 'a'=1, 'b'=3, 'c'=3, 'd'=2… Сөздің ұпайы — әр әріптің POINTS[c - 'a'] қосындысы (әріп емес таңба өткізіледі, регистр ескерілмейді). Екі ойыншыны салыстырып жеңімпазды (немесе тең) шығару.",
+  terms: [["POINTS[26]","әріп-ұпай кестесі"],["Индекс","tolower(c) - 'a'"],["Ties","тең ұпай -> Tie!"]],
+  code: { l: "c", c: c`int POINTS[] = {1,3,3,2,1,4,2,4,1,8,5,1,3,1,1,3,10,1,1,1,1,4,4,8,4,10};
+
+int score(string word)
+{
+    int s = 0;
+    for (int i = 0, n = strlen(word); i < n; i++)
+        if (isalpha(word[i]))
+            s += POINTS[tolower(word[i]) - 'a'];
+    return s;
+}` },
+  bad: ["Әріп емес таңба үшін POINTS-тан тыс индекс алу.", "Бас әріпті tolower-сіз пайдалану: 'A' - 'a' теріс индекс береді."],
+  rel: ["w3-arrays","w3-ctype"] },
+
+{ id: "w3-rle", w: 3, t: "Үлгі шешім: RLE (Run-Length Encoding) пакері",
+  tags: "rle run length encoding compression сығу сжатие packer пакер aaabb -> a3b2 counter санауыш consecutive қатар тұрған қайталану solved практика есеп",
+  s: "Қатар тұрған бірдей таңбаларды 'таңба + саны' түрінде жазып сығу: 'aaabcc' -> 'a3b1c2'. Алгоритм: ағымдағы таңбаны және санауышты ұста; келесі таңба басқа болса — нәтижеге жаз да, санауышты 1-ге қайта орнат. Соңғы топты ұмытпа.",
+  terms: [["Run","бірдей таңбалардың үздіксіз тізбегі"],["Counter","ағымдағы тізбек ұзындығы"],["Flush","цикл соңында соңғы топты жазу"]],
+  code: { l: "c", c: c`int i = 0, n = strlen(s);
+while (i < n)
+{
+    int j = i;
+    while (j < n && s[j] == s[i]) j++;     // топ соңы
+    printf("%c%i", s[i], j - i);
+    i = j;
+}
+printf("\n");        // 'aaabcc' -> a3b1c2` },
+  bad: ["Соңғы топты жазбай қалдыру.", "Санауышты қайта 1-ге орнатпау (0-ге емес).", "Бос жолды өңдемеу."],
+  rel: ["w3-strings","w2-loops"] },
+];
+
+// CS50 Part 1 — 4–6 апта.
+const T2 = [
+/* ================= 4 АПТА ================= */
+{ id: "w4-bigo", w: 4, t: "Big O, Ω, Θ: алгоритм жылдамдығы",
+  tags: "big o notation асимптотика complexity күрделілік сложность time complexity уақыт space жад O(n) O(log n) O(1) O(n^2) O(n log n) omega theta running time worst case best case жылдамдық efficiency",
+  s: "Big O — деректер көлемі n өскенде алгоритм қадамдарының қалай өсетінін көрсетеді (ең нашар жағдай, worst case). Ω (омега) — ең жақсы жағдай. Θ — екеуі тең болғанда. Тұрақты көбейткіштер мен кіші мүшелер тасталады: n²+n -> O(n²). Тәртіп (жылдамнан баяуға): O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2ⁿ).",
+  terms: [["O(1)","тұрақты: массив индексі, хеш-кесте (орта есеппен)"],["O(log n)","жартылап азайту: екілік іздеу"],["O(n)","сызықтық: линейный іздеу"],["O(n log n)","merge sort, жақсы сұрыптау"],["O(n²)","bubble, selection sort"],["Ω","ең жақсы жағдай (төменгі шек)"],["Θ","Ω мен O бірдей болғанда"]],
+  code: { l: "txt", c: c`Алгоритм        Ең нашар O     Ең жақсы Ω
+Linear search   O(n)           Ω(1)
+Binary search   O(log n)       Ω(1)
+Bubble sort     O(n²)          Ω(n)
+Selection sort  O(n²)          Ω(n²)
+Merge sort      O(n log n)     Ω(n log n)
+
+n = 1 000 000:  log n ≈ 20,  n log n ≈ 20 млн,  n² = 10¹²` },
+  bad: ["Big O нақты секунд емес, өсу қарқыны екенін ұмыту.", "Тұрақты көбейткішті есепке алу (O(2n) -> O(n)).", "Ω мен O шатастыру."],
+  rel: ["w4-linear","w4-binary","w4-bubble","w4-merge"] },
+
+{ id: "w4-linear", w: 4, t: "Сызықтық іздеу (Linear search)",
+  tags: "linear search линейный поиск сызықтық іздеу sequential find табу array жол по порядку O(n) unsorted сұрыпталмаған",
+  s: "Массивтің әр элементін бастан соңына дейін тексереміз. Деректер сұрыпталмаған болса да жұмыс істейді. Ең нашар жағдайда барлық n элемент тексеріледі: O(n); ең жақсы — бірінші элемент табылса: Ω(1).",
+  terms: [["O(n)","ең нашар жағдайда n қадам"],["Ω(1)","ең жақсы жағдайда 1 қадам"],["Сұрыптау қажет емес","бұл — артықшылығы"]],
+  code: { l: "c", c: c`int linear_search(int arr[], int n, int target)
+{
+    for (int i = 0; i < n; i++)
+        if (arr[i] == target) return i;   // табылды: индекс
+    return -1;                            // табылмады
+}` },
+  bad: ["Табылмаған жағдайда -1 қайтармай, соңғы индексті қайтару.", "Циклдан шықпай, барлығын ақырына дейін қарау."],
+  rel: ["w4-binary","w4-bigo","w3-arrays"] },
+
+{ id: "w4-binary", w: 4, t: "Екілік іздеу (Binary search)",
+  tags: "binary search бинарный поиск екілік іздеу log n sorted сұрыпталған divide and conquer middle орта low high mid left right бөліп жеңу phone book телефон кітабы recursive итеративті solved практика есеп",
+  s: "ТЕК сұрыпталған массивте жұмыс істейді. Әр қадамда ортаңғы элементті алып, іздеген мәнмен салыстырамыз: тең болса — таптық, кіші болса — сол жартысын, үлкен болса — оң жартысын қараймыз. Әр қадам іздеу аймағын екі есе азайтады: O(log n). Миллион элементке ≈ 20 қадам.",
+  terms: [["Сұрыпталған болуы міндетті","әйтпесе нәтиже қате"],["low / high / mid","аймақ шектері және орта: mid = low + (high - low) / 2"],["O(log n)","әр қадам n-ді екіге бөледі"],["Divide & conquer","бөліп жеңу"]],
+  code: { l: "c", c: c`int binary_search(int arr[], int n, int target)
+{
+    int low = 0, high = n - 1;
+    while (low <= high)
+    {
+        int mid = low + (high - low) / 2;   // overflow-дан қорғайды
+        if (arr[mid] == target)      return mid;
+        else if (arr[mid] < target)  low  = mid + 1;
+        else                         high = mid - 1;
+    }
+    return -1;
+}` },
+  bad: ["Сұрыпталмаған массивте қолдану.", "low <= high орнына low < high — бір элемент қалса жіберіп алады.", "mid + 1 / mid - 1 орнына mid қою -> шексіз цикл.", "(low + high) / 2 — өте үлкен санда overflow."],
+  rel: ["w4-linear","w4-recursion","w4-bigo","w1-algo"] },
+
+{ id: "w4-bubble", w: 4, t: "Bubble sort (көпіршікті сұрыптау)",
+  tags: "bubble sort пузырьковая сортировка көпіршік сұрыптау swap ауыстыру adjacent көрші compare O(n^2) sorting sort stable quadratic",
+  s: "Көрші екі элементті салыстырып, дұрыс емес ретте тұрса, орындарын ауыстырамыз. Әр өтуден кейін ең үлкен элемент соңына 'қалқып' шығады. Ауысу болмаса — массив сұрыпталған, тоқтауға болады. Ең нашар: O(n²), ең жақсы (бұрыннан сұрыпталған): Ω(n).",
+  terms: [["Swap","екі элементтің орнын ауыстыру (уақытша айнымалы керек)"],["Pass","массив бойынша бір өту"],["Early exit","ауысу болмаса, тоқтау -> Ω(n)"],["O(n²)","ішкі цикл ішіндегі сыртқы цикл"]],
+  code: { l: "c", c: c`void bubble_sort(int a[], int n)
+{
+    for (int pass = 0; pass < n - 1; pass++)
+    {
+        bool swapped = false;
+        for (int i = 0; i < n - 1 - pass; i++)
+            if (a[i] > a[i + 1])
+            {
+                int tmp = a[i]; a[i] = a[i + 1]; a[i + 1] = tmp;
+                swapped = true;
+            }
+        if (!swapped) break;
+    }
+}` },
+  bad: ["a[i + 1] шекарадан шығу (i < n - 1 болуы керек).", "Swap-та уақытша айнымалысыз екі мәнді жоғалту.", "Early exit жоқ -> бәрі O(n²)."],
+  rel: ["w4-selection","w4-merge","w5-swap","w4-bigo"] },
+
+{ id: "w4-selection", w: 4, t: "Selection sort (таңдап сұрыптау)",
+  tags: "selection sort сортировка выбором таңдау сұрыптау minimum ең кіші find min swap O(n^2) sorting sort",
+  s: "Әр қадамда сұрыпталмаған бөліктен ең кіші элементті тауып, оны сол бөліктің басына қоямыз. Сұрыпталған бөлік солдан өседі. Әрқашан O(n²) (Ω(n²) де) — өйткені минимумды табу үшін әр қадамда қарау керек.",
+  terms: [["Min index","ең кіші элементтің индексі"],["Sorted prefix","сол жақтағы сұрыпталған бөлік"],["Θ(n²)","жақсы да, нашар да жағдайда бірдей"]],
+  code: { l: "c", c: c`void selection_sort(int a[], int n)
+{
+    for (int i = 0; i < n - 1; i++)
+    {
+        int min = i;
+        for (int j = i + 1; j < n; j++)
+            if (a[j] < a[min]) min = j;
+        int tmp = a[i]; a[i] = a[min]; a[min] = tmp;
+    }
+}` },
+  bad: ["min-ді i емес 0-ден бастау.", "Swap-ты ішкі цикл ішінде жасау — артық және қате."],
+  rel: ["w4-bubble","w4-merge","w4-bigo"] },
+
+{ id: "w4-merge", w: 4, t: "Merge sort (біріктіріп сұрыптау)",
+  tags: "merge sort сортировка слиянием біріктіру сұрыптау recursion рекурсия divide conquer O(n log n) half жартысы merge two sorted arrays екі сұрыпталған массивті біріктіру fast жылдам",
+  s: "Массивті екіге бөл, әрқайсысын рекурсивті сұрыпта, содан кейін екі сұрыпталған жартыны бір сұрыпталған массивке біріктір (merge). Тереңдік log n, әр деңгейде n жұмыс: O(n log n). Қосымша жад керек (O(n)).",
+  terms: [["Рекурсия","өзін шақыратын функция"],["Base case","1 элементті массив — сұрыпталған"],["Merge","екі сұрыпталған тізімнің ең кіші басын қайта-қайта алу"],["O(n log n)","log n деңгей × n жұмыс"]],
+  code: { l: "c", c: c`// Псевдокод:
+// merge_sort(a, left, right):
+//   if left >= right: return           // base case
+//   mid = (left + right) / 2
+//   merge_sort(a, left, mid)
+//   merge_sort(a, mid + 1, right)
+//   merge(a, left, mid, right)
+
+void merge(int a[], int l, int m, int r, int tmp[])
+{
+    int i = l, j = m + 1, k = l;
+    while (i <= m && j <= r) tmp[k++] = (a[i] <= a[j]) ? a[i++] : a[j++];
+    while (i <= m) tmp[k++] = a[i++];
+    while (j <= r) tmp[k++] = a[j++];
+    for (k = l; k <= r; k++) a[k] = tmp[k];
+}` },
+  bad: ["Base case-сіз рекурсия -> стек толады.", "Merge кезінде қалған элементтерді көшіруді ұмыту.", "Қосымша жадты есепке алмау."],
+  rel: ["w4-recursion","w4-bubble","w4-bigo","w4-compare"] },
+
+{ id: "w4-recursion", w: 4, t: "Рекурсия: base case және recursive case",
+  tags: "recursion рекурсия recursive base case recursive case stack frame call stack factorial факториал fibonacci фибоначчи collatz stack overflow өзін шақыру sum pyramid",
+  s: "Рекурсия — функция өзін кішірек есеппен қайта шақырады. Әр рекурсияда екі бөлік болуы шарт: (1) base case — тоқтайтын жағдай; (2) recursive case — кішірейген есепті өзін шақырып шешу. Әр шақыру стекте орын алады; base case жоқ болса — stack overflow.",
+  terms: [["Base case","рекурсияны тоқтататын ең қарапайым жағдай"],["Recursive case","функция өзін шақыратын жағдай"],["Call stack","шақырулар стегі: әр шақыру өз кадрын алады"],["Stack overflow","тым терең рекурсия -> жад таусылады"]],
+  code: { l: "c", c: c`int factorial(int n)
+{
+    if (n <= 1) return 1;            // base case
+    return n * factorial(n - 1);     // recursive case
+}
+// factorial(4) = 4 * 3 * 2 * 1 = 24
+
+int fib(int n)
+{
+    if (n < 2) return n;
+    return fib(n - 1) + fib(n - 2);  // баяу: O(2^n)
+}
+
+void draw(int n)                     // пирамида
+{
+    if (n <= 0) return;
+    draw(n - 1);
+    for (int i = 0; i < n; i++) printf("#");
+    printf("\n");
+}` },
+  bad: ["Base case ұмыту -> шексіз рекурсия.", "Есепті кішірейтпеу (factorial(n) өзін factorial(n)-мен шақырады).", "Фибоначчиді наивті рекурсиямен үлкен n үшін есептеу — өте баяу."],
+  rel: ["w4-merge","w4-binary","w4-bigo"] },
+
+{ id: "w4-compare", w: 4, t: "Сұрыптау алгоритмдерін салыстыру (шпаргалка)",
+  tags: "compare салыстыру comparison sort sorting алгоритмы cheat sheet шпаргалка сравнение O(n^2) O(n log n) stable жад memory таңдау қайсысын when to use",
+  s: "Кіші деректерде және оқу үшін — bubble/selection (қарапайым). Үлкен деректерде — merge sort (O(n log n)). Бұрыннан тізім сұрыпталған болса — bubble (early exit) жылдам. Selection әрқашан баяу. Іздеу үшін: сұрыпталмаған болса linear, сұрыпталған болса binary.",
+  terms: [["Стабильді сұрыптау","тең элементтердің реті сақталады"],["In-place","қосымша жадсыз сұрыптау"],["Сұрыптау + binary","бір рет сұрыпта, содан кейін көп іздеу"]],
+  code: { l: "txt", c: c`              Ең жақсы     Ең нашар     Қосымша жад
+bubble        Ω(n)         O(n²)        O(1)
+selection     Ω(n²)        O(n²)        O(1)
+merge         Ω(n log n)   O(n log n)   O(n)
+
+Іздеу:   linear O(n)  (сұрыптау қажет емес)
+         binary O(log n) (сұрыпталған болу керек)` },
+  bad: ["Бір рет іздеу үшін алдымен сұрыптау (n log n > n) — тиімсіз."],
+  rel: ["w4-bubble","w4-selection","w4-merge","w4-linear","w4-binary"] },
+
+/* ================= 5 АПТА ================= */
+{ id: "w5-hex", w: 5, t: "Hexadecimal (16-лық жүйе)",
+  tags: "hex hexadecimal шестнадцатеричная on алты 16 base-16 0x ff ffff color цвет address адрес 0-9 a-f nibble байт memory addresses 0x7ffc rgb #ff0000",
+  s: "Hex — 16 таңбалы жүйе: 0–9 және A–F (A=10 … F=15). Бір hex таңба = 4 бит, екі hex таңба = 1 байт (00–FF = 0–255). Жад адрестері және түстер (#FF0000) hex-пен жазылады. '0x' префиксі — 'бұл hex' белгісі.",
+  terms: [["0x","hex сан префиксі"],["FF","255 = 15·16 + 15"],["1 hex таңба","4 бит (nibble)"],["2 hex таңба","1 байт"]],
+  code: { l: "txt", c: c`0x2F = 2*16 + 15 = 47
+0xFF = 255      0x10 = 16
+#FF0000 = қызыл (R=FF, G=00, B=00)
+printf("%p", ptr)  -> 0x7ffe4c3a9b2c  (адрес)` },
+  bad: ["Hex пен ондық санды шатастыру (0x10 ≠ 10).", "Бір байтты 2 емес 1 hex таңбамен жазу."],
+  rel: ["w1-binary","w5-pointers"] },
+
+{ id: "w5-pointers", w: 5, t: "Көрсеткіштер (Pointers): & және *",
+  tags: "pointer указатель көрсеткіш address адрес & * dereference разыменование int *p ptr ampersand asterisk memory address жад адресі pointer variable NULL %p getting address",
+  s: "Көрсеткіш — басқа айнымалының жадыдағы адресін сақтайтын айнымалы. &x — x-тің адресін береді. int *p = &x; — p x-ті 'көрсетеді'. *p — p көрсеткен жердегі мәнді оқу/жазу (dereference). Жадыдағы әр байттың өз адресі бар; көрсеткіш көлемі 8 байт (64-бит жүйеде).",
+  terms: [["&x","x-тің адресі"],["int *p","int-ке көрсеткіш жариялау"],["*p","p көрсеткен мән (dereference)"],["NULL","ешқайда көрсетпейтін көрсеткіш (0)"],["%p","адресті printf-пен шығару"]],
+  code: { l: "c", c: c`int x = 50;
+int *p = &x;          // p -> x адресі
+
+printf("%p\n", p);    // 0x7ffe...
+printf("%i\n", *p);   // 50
+*p = 60;              // x енді 60
+
+int *q = NULL;        // ештеңеге көрсетпейді` },
+  bad: ["int* a, b; — тек a көрсеткіш, b int! (int *a, *b)", "NULL көрсеткішті dereference жасау -> segmentation fault.", "Инициализацияланбаған көрсеткішті қолдану (қоқыс адрес)."],
+  rel: ["w5-strings-ptr","w5-ptr-arith","w5-malloc","w5-swap"] },
+
+{ id: "w5-strings-ptr", w: 5, t: "string = char * : жол шын мәнінде көрсеткіш",
+  tags: "string char* pointer to char жол көрсеткіш cs50 string typedef first character address of first char s[0] &s[0] == strcmp address compare адрестер",
+  s: "CS50-дағы 'string' шын мәнінде char * — жолдың БІРІНШІ таңбасының адресі. s[i] — ол адрестен i байт ілгерідегі таңба. Сондықтан екі жолды == -мен салыстыру адрестерді салыстырады, ал string a = b тек адресті көшіреді (жол көшірілмейді).",
+  terms: [["char *","таңбаға көрсеткіш = string"],["s[0]","бірінші таңба; s = &s[0]"],["Адрес салыстыру","a == b адрестерді тексереді"],["Alias","екі айнымалы бір жолға көрсетеді"]],
+  code: { l: "c", c: c`char *s = "HI!";
+printf("%c\n", *s);        // H
+printf("%c\n", *(s + 1));  // I   (s[1] деп бірдей)
+printf("%s\n", s);         // HI!
+
+string a = get_string("a: ");
+string b = a;              // көшірме ЕМЕС, бір жолға екі көрсеткіш
+b[0] = toupper(b[0]);      // a да өзгереді!` },
+  bad: ["string b = a; -ны жолдың көшірмесі деп санау.", "Жолды == -мен салыстыру.", "Тұрақты жолды ('literal') өзгертуге тырысу."],
+  rel: ["w5-pointers","w5-copy","w3-string-h"] },
+
+{ id: "w5-ptr-arith", w: 5, t: "Көрсеткіш арифметикасы",
+  tags: "pointer arithmetic указателей арифметика p+1 p++ *(p+i) array name pointer first element adress массив жолы көрсеткіш type size sizeof stride",
+  s: "p + 1 келесі ЭЛЕМЕНТКЕ ауысады (байт емес): int * болса +4 байт, char * болса +1 байт. a[i] мен *(a + i) — бірдей. Массив атауы — оның бірінші элементіне көрсеткіш.",
+  terms: [["p + n","n элемент ілгері (n·sizeof(тип) байт)"],["a[i]","*(a + i)"],["Array name","&a[0] -ге тең"]],
+  code: { l: "c", c: c`int a[3] = {10, 20, 30};
+int *p = a;                // = &a[0]
+printf("%i\n", *p);        // 10
+printf("%i\n", *(p + 2));  // 30 = a[2]
+p++;                       // p енді a[1]-ге көрсетеді` },
+  bad: ["Массив соңынан өту (p + n) -> шекарадан шығу.", "p + 1 байтқа ауысады деп ойлау."],
+  rel: ["w5-pointers","w3-arrays"] },
+
+{ id: "w5-malloc", w: 5, t: "Динамикалық жад: malloc, free, realloc",
+  tags: "malloc free realloc calloc dynamic memory динамическая память heap куча жад бөлу allocate stdlib.h NULL check sizeof memory leak сыздыру size bytes new динамикалық",
+  s: "malloc(n) — heap-тан n байт жад сұрайды және оның адресін қайтарады (жад жоқ болса NULL). Қолданып болған соң free(p) ЕТУ керек, әйтпесе memory leak. Жадты бір-ақ рет босат. Көлемді sizeof-пен есепте: malloc(n * sizeof(int)).",
+  terms: [["malloc","жад бөлу, көрсеткіш қайтарады"],["free","жадты қайтару"],["realloc","бөлінген жад көлемін өзгерту"],["Memory leak","free жасалмаған жад"],["Double free","бір жадты екі рет босату — қате"]],
+  code: { l: "c", c: c`#include <stdlib.h>
+
+int *a = malloc(3 * sizeof(int));
+if (a == NULL) return 1;        // әрқашан тексер!
+a[0] = 1; a[1] = 2; a[2] = 3;
+
+// Көлемді үлкейту:
+int *tmp = realloc(a, 4 * sizeof(int));
+if (tmp == NULL) { free(a); return 1; }
+a = tmp;
+
+free(a);                        // босату` },
+  bad: ["malloc нәтижесін NULL-ға тексермеу.", "free ұмыту -> memory leak.", "free-ден кейін көрсеткішті қолдану (use after free).", "Жолға malloc(strlen(s)) — '\\0' үшін +1 керек.", "realloc нәтижесін тікелей a-ға меншіктеу: сәтсіз болса, ескі жадқа сілтемені жоғалтасың."],
+  rel: ["w5-valgrind","w5-layout","w5-copy","w6-dynarray"] },
+
+{ id: "w5-layout", w: 5, t: "Жад құрылымы: stack, heap, global",
+  tags: "memory layout stack heap стек куча machine code globals text segment call stack frame stack overflow heap overflow жад аймақтары стекте heap-та local variable",
+  s: "Бағдарлама жады аймақтарға бөлінеді (төменнен жоғары): machine code (text), globals, heap (malloc — төменнен жоғары өседі), stack (функция шақырулары, локал айнымалылар — жоғарыдан төмен өседі). Heap пен stack бір-біріне қарсы өседі; тым көп болса — overflow.",
+  terms: [["Stack","функция шақырулары мен локал айнымалылар; автоматты босайды"],["Heap","malloc жады; өзің босатасың"],["Globals","функциядан тыс айнымалылар"],["Text","компиляцияланған код"],["Stack frame","әр функция шақырудың жад блогы"]],
+  code: { l: "txt", c: c`жоғарғы адрес   +---------------+
+                | stack   (↓)   |  локал айнымалылар, шақырулар
+                |      ...      |
+                | heap    (↑)   |  malloc
+                | globals       |
+төменгі адрес   | machine code  |
+                +---------------+` },
+  bad: ["Локал айнымалыға көрсеткішті функциядан қайтару (функция аяқталған соң стек жоғалады).", "Өте үлкен локал массив жасау -> stack overflow."],
+  rel: ["w5-malloc","w4-recursion","w5-pointers"] },
+
+{ id: "w5-valgrind", w: 5, t: "Valgrind: жад қателерін табу",
+  tags: "valgrind memory leak жад қателері leak check invalid read write heap summary definitely lost segmentation fault segfault утечка памяти debug memcheck --leak-check=full",
+  s: "Valgrind бағдарламаны іске қосып, жадпен жұмыстың қателерін тауып береді: босатылмаған жад (leak), шекарадан тыс оқу/жазу, инициализацияланбаған мән. Қолдану: valgrind ./программа. Қате: 'Invalid write of size 4' — шекарадан жазу.",
+  terms: [["Memory leak","malloc жасалды, free жасалмады"],["Invalid read/write","шекарадан тыс жад"],["definitely lost","босатылмаған, қол жетпейтін жад"],["Segmentation fault","рұқсат жоқ жадқа қол жеткізу"]],
+  code: { l: "sh", c: c`valgrind ./speller
+valgrind --leak-check=full ./program   # толық leak есебі
+# Нәтиже: 'All heap blocks were freed -- no leaks are possible'` },
+  bad: ["Valgrind есебінің ең бірінші қатесінен бастамау.", "free-ден кейін көрсеткішті NULL етпей, қайта қолдану."],
+  rel: ["w5-malloc","w2-debug"] },
+
+{ id: "w5-swap", w: 5, t: "swap: көрсеткіштермен екі мәнді ауыстыру",
+  tags: "swap ауыстыру обмен pass by reference pointer function void swap(int *a, int *b) temp уақытша көшірме value кері көрсеткіш reference scope",
+  s: "swap(int a, int b) түпнұсқаны өзгертпейді — C көшірме жібереді. Функция сыртқы айнымалыны өзгертуі үшін оған адрес (көрсеткіш) беру керек: swap(&x, &y), ал ішінде *a, *b.",
+  terms: [["Pass by value","көшірме беріледі"],["Pass by pointer","адрес беріледі -> түпнұсқаны өзгертуге болады"],["tmp","уақытша айнымалы"]],
+  code: { l: "c", c: c`void swap(int *a, int *b)
+{
+    int tmp = *a;
+    *a = *b;
+    *b = tmp;
+}
+
+int x = 1, y = 2;
+swap(&x, &y);       // x = 2, y = 1` },
+  bad: ["swap(int a, int b) — көшірмелерді ғана ауыстырады.", "tmp-сыз: *a = *b; *b = *a; — екі рет бірдей мән."],
+  rel: ["w5-pointers","w2-func","w4-bubble"] },
+
+{ id: "w5-copy", w: 5, t: "Жолды дұрыс көшіру (malloc + strcpy)",
+  tags: "copy көшіру копирование string copy strcpy malloc strlen +1 free hello capitalize alias shallow deep copy жолды көшіру null terminator",
+  s: "Жолдың нағыз көшірмесін алу үшін: жаңа жад бөл (strlen(s) + 1 байт — '\\0' үшін), содан кейін strcpy немесе цикл арқылы көшір. string t = s; — көшірме емес, тек екінші көрсеткіш.",
+  terms: [["Deep copy","нағыз көшірме"],["+1","'\\0' үшін байт"],["strcpy(dst, src)","көшіру"],["free(t)","көшіріліп біткен жолды босату"]],
+  code: { l: "c", c: c`char *s = get_string("s: ");
+char *t = malloc(strlen(s) + 1);
+if (t == NULL) return 1;
+strcpy(t, s);               // нағыз көшірме
+t[0] = toupper(t[0]);       // s өзгермейді
+printf("%s %s\n", s, t);
+free(t);` },
+  bad: ["malloc(strlen(s)) — '\\0' үшін +1 жоқ.", "free ұмыту.", "NULL тексермеу (get_string NULL қайтаруы мүмкін)."],
+  rel: ["w5-malloc","w5-strings-ptr","w3-string-h"] },
+
+{ id: "w5-garbage", w: 5, t: "Garbage values, segfault және buffer overflow",
+  tags: "garbage value қоқыс segmentation fault segfault buffer overflow stack smashing uninitialized инициализация out of bounds null pointer dereference access violation память",
+  s: "Инициализацияланбаған айнымалы — жадтағы ескі 'қоқыс' мәнді қабылдайды. Segmentation fault — рұқсат жоқ жадты оқу/жазу (көбіне NULL dereference немесе шекарадан шығу). Buffer overflow — буфер шегінен тыс жазу, көрші жадты бұзады (қауіпсіздік қатері).",
+  terms: [["Garbage value","бастапқы мәнсіз айнымалының кездейсоқ мәні"],["Segfault","рұқсатсыз жад -> құлау"],["Buffer overflow","массивтен тыс жазу"],["Initialize","әрқашан бастапқы мән бер"]],
+  code: { l: "c", c: c`int x;                  // garbage!
+int y = 0;                // дұрыс
+
+int a[3];
+a[3] = 5;                 // buffer overflow (индекс 0..2)
+
+int *p = NULL;
+*p = 1;                   // segfault` },
+  bad: ["Көрсеткішті жариялап, malloc-сыз *p-ге жазу.", "Массив шегін тексермеу."],
+  rel: ["w3-arrays","w5-pointers","w5-valgrind"] },
+
+{ id: "w5-files", w: 5, t: "Файлдармен жұмыс: fopen, fread, fwrite, fclose",
+  tags: "file файл fopen fclose fread fwrite fprintf fscanf fgetc fputc FILE * r w a mode режим csv jpeg bytes байт binary recover forensics copy cp",
+  s: "fopen(\"аты\", \"r\"/\"w\"/\"a\") файлды ашады және FILE * қайтарады (ашылмаса NULL). Оқу: fread(буфер, өлшем, саны, file), fgetc; жазу: fwrite, fprintf, fputc. Әр ашылған файлды fclose-пен жабу керек. 'r' — оқу, 'w' — жазу (тазалайды!), 'a' — соңына қосу.",
+  terms: [["FILE *","файл дескрипторына көрсеткіш"],["\"r\" / \"w\" / \"a\"","оқу / жазу (өшіреді) / қосу"],["fread / fwrite","байт блоктарымен оқу / жазу"],["fclose","файлды жабу"],["BYTE","uint8_t: 1 байт"]],
+  code: { l: "c", c: c`FILE *in = fopen("a.txt", "r");
+if (in == NULL) return 1;
+
+FILE *out = fopen("copy.txt", "w");
+uint8_t b;
+while (fread(&b, 1, 1, in) != 0)    // 0 -> файл аяқталды
+    fwrite(&b, 1, 1, out);
+
+fclose(in);
+fclose(out);` },
+  bad: ["fopen нәтижесін тексермеу.", "fclose ұмыту.", "\"w\" режимінде бар файлды өшіріп алу.", "fread-тің қайтарған санын тексермей циклдау."],
+  rel: ["w5-malloc","w5-hex"] },
+
+/* ================= 6 АПТА ================= */
+{ id: "w6-struct", w: 6, t: "struct және typedef: өз тип жасау",
+  tags: "struct структура typedef type alias custom type өз типі field member өріс -> . arrow dot dereference person name number student record құрылым data structure",
+  s: "struct — әртүрлі типті бірнеше мәнді бір атаумен топтайды. typedef жаңа ат береді. Өріске қол жеткізу: s.field (struct-тың өзі), p->field (struct-қа көрсеткіш; (*p).field-тің қысқасы).",
+  terms: [["struct","өрістерден тұратын құрама тип"],["typedef","типке лақап ат"],[".","struct айнымалысының өрісі"],["->","көрсеткіш арқылы өріс"]],
+  code: { l: "c", c: c`typedef struct
+{
+    string name;
+    int    age;
+}
+person;
+
+person p;
+p.name = "Aibek";
+p.age  = 19;
+
+person *pp = &p;
+printf("%s %i\n", pp->name, pp->age);` },
+  bad: ["Көрсеткіш үшін '.' қолдану (-> керек).", "struct ішіндегі көрсеткішке жад бөлмеу."],
+  rel: ["w6-linkedlist","w5-pointers"] },
+
+{ id: "w6-dynarray", w: 6, t: "Динамикалық массив (realloc)",
+  tags: "dynamic array динамический массив resize realloc grow capacity size vector arraylist көлемін өзгерту copy memcpy malloc double amortized",
+  s: "Қарапайым массивтің көлемі тұрақты. Көлемін өзгерту үшін: жаңа үлкенірек жад бөл (malloc/realloc), ескі мәндерді көшір, ескісін free ет. Жиі қолданылатын тактика — сыйымдылықты (capacity) екі есе ұлғайту. Минус: көшіру кезінде O(n) уақыт.",
+  terms: [["Capacity / size","сыйымдылық / нақты элемент саны"],["realloc","жадты ұлғайтады (қажет болса көшіреді)"],["Қосу O(n)","массив толса, көшіру қажет"]],
+  code: { l: "c", c: c`int *list = malloc(3 * sizeof(int));
+// ... толды, 4-ші элемент керек:
+int *tmp = realloc(list, 4 * sizeof(int));
+if (tmp == NULL) { free(list); return 1; }
+list = tmp;
+list[3] = 4;
+free(list);` },
+  bad: ["realloc нәтижесін NULL-ға тексермеу.", "Ескі жадты free-ден кейін қолдану."],
+  rel: ["w5-malloc","w6-linkedlist","w6-tradeoffs"] },
+
+{ id: "w6-linkedlist", w: 6, t: "Байланысқан тізім (Linked list)",
+  tags: "linked list связный список байланысқан тізім node түйін next head pointer dynamic insert prepend append delete traverse struct node* malloc singly жалғанған элемент",
+  s: "Тізім түйіндерден (node) тұрады: әр түйінде мән және келесі түйінге көрсеткіш (next). Тізімнің басын head көрсеткіші сақтайды. Артықшылығы: қосу басына O(1), көлемі динамикалық, көшіру жоқ. Кемшілігі: индекс бойынша қол жеткізу және іздеу O(n); әр түйінге қосымша жад (көрсеткіш).",
+  terms: [["node","мән + next көрсеткіш"],["head","тізімнің бірінші түйініне көрсеткіш (NULL = бос тізім)"],["next == NULL","тізімнің соңы"],["Traverse","тізімді басынан соңына дейін жүру"]],
+  code: { l: "c", c: c`typedef struct node
+{
+    int number;
+    struct node *next;
+}
+node;
+
+node *head = NULL;
+
+// Басына қосу (prepend): O(1)
+node *n = malloc(sizeof(node));
+if (n == NULL) return 1;
+n->number = 5;
+n->next = head;     // АЛДЫМЕН next, сонан соң head
+head = n;
+
+// Жүру:
+for (node *p = head; p != NULL; p = p->next)
+    printf("%i\n", p->number);` },
+  bad: ["Көрсеткіштерді қате ретпен ауыстырып, тізімнің қалғанын жоғалту: head = n; n->next = head — қате!", "p->next NULL тексерусіз dereference.", "Түйіндерді free жасамау (барлығын жүріп босат)."],
+  rel: ["w6-ll-ops","w6-struct","w5-malloc","w6-hashtable"] },
+
+{ id: "w6-ll-ops", w: 6, t: "Тізім амалдары: іздеу, соңына қосу, өшіру",
+  tags: "linked list insert append delete search free list sorted insert prev previous pointer memory leak free all nodes алу өшіру іздеу соңына qosu traverse tail",
+  s: "Іздеу: head-тен next арқылы жүріп, мәнді тексеру: O(n). Соңына қосу: соңғы түйінді тауып (next == NULL) оған жаңасын жалға: O(n) (tail көрсеткіші болса O(1)). Өшіру: алдыңғы түйіннің next-ін өшірілетіннен кейінгіге бағыттап, содан free. Тізімді толық босату: келесіні алдын ала сақтап, free ет.",
+  terms: [["prev","алдыңғы түйін көрсеткіші (өшіру үшін)"],["tmp = p->next","free-ге дейін келесіні сақтау"],["Free all","әр түйінді жүріп босату"]],
+  code: { l: "c", c: c`bool find(node *head, int x)
+{
+    for (node *p = head; p != NULL; p = p->next)
+        if (p->number == x) return true;
+    return false;
+}
+
+void free_list(node *head)
+{
+    while (head != NULL)
+    {
+        node *next = head->next;   // free-ден БҰРЫН сақта
+        free(head);
+        head = next;
+    }
+}` },
+  bad: ["free(p); p = p->next; — free-ден кейін қолдану.", "Бірінші/соңғы/жалғыз түйінді өшіру жағдайын ескермеу."],
+  rel: ["w6-linkedlist","w5-valgrind"] },
+
+{ id: "w6-hashfn", w: 6, t: "Хеш-функция (hash function)",
+  tags: "hash function хеш функция bucket index mod % deterministic collision коллизия sum of chars first letter djb2 key кілт value мән distribution үлестіру",
+  s: "Хеш-функция кілтті (мысалы, сөзді) бүтін санға (индекске) айналдырады. Талаптар: әрқашан бірдей кіріске бірдей шығыс (deterministic), тез есептелу, мәндерді бакеттерге біркелкі тарату. Қарапайым мысал: бас әріп — 26 бакет; жақсырақ — әріптердің жиынтығы % N.",
+  terms: [["Deterministic","бірдей кіріс -> бірдей шығыс"],["Bucket","хеш мәні бойынша таңдалған 'жәшік'"],["% N","индексті 0…N-1 аралығына сыйғызу"],["Uniform","мәндердің біркелкі таралуы"]],
+  code: { l: "c", c: c`const unsigned int N = 26;
+
+unsigned int hash(const char *word)
+{
+    return toupper(word[0]) - 'A';        // 0..25 (бас әріп)
+}
+
+unsigned int hash2(const char *w)         // жақсырақ: қосынды
+{
+    unsigned long s = 0;
+    for (int i = 0; w[i] != '\0'; i++) s = s * 31 + tolower(w[i]);
+    return s % 100003;
+}` },
+  bad: ["Кездейсоқ (rand) хеш -> deterministic емес.", "Нәтиже N-нен үлкен индекс беру (% ұмыту).", "Тек бірінші әріпке негізделген хеш — жиі коллизия."],
+  rel: ["w6-hashtable","w6-struct"] },
+
+{ id: "w6-hashtable", w: 6, t: "Хеш-кесте (hash table) және коллизиялар",
+  tags: "hash table хеш таблица dictionary словарь collision коллизия chaining separate chaining linear probing bucket load factor O(1) lookup speller dictionary загрузить unload check hash array of linked lists",
+  s: "Хеш-кесте = массив + байланысқан тізімдер. Хеш-функция кілт үшін бакет (индекс) береді, ал сол бакеттегі тізімге түйін қосылады. Екі кілт бір бакетке түссе — коллизия: тізімге жалғанады (chaining). Орта есеппен іздеу/қосу O(1), ең нашарда (бәрі бір бакетте) O(n).",
+  terms: [["Hash table","массив бакеттер + әрқайсысында тізім"],["Collision","әртүрлі кілттің бір бакетке түсуі"],["Chaining","коллизияны тізімге жалғау арқылы шешу"],["Load factor","элемент саны / бакет саны"],["O(1) average","орта есеппен тұрақты"]],
+  code: { l: "c", c: c`#define N 26
+node *table[N];                 // бастапқыда барлығы NULL
+
+// Қосу:
+unsigned int i = hash(word);
+node *n = malloc(sizeof(node));
+strcpy(n->word, word);
+n->next = table[i];
+table[i] = n;
+
+// Іздеу (check):
+for (node *p = table[hash(word)]; p != NULL; p = p->next)
+    if (strcasecmp(p->word, word) == 0) return true;
+return false;
+
+// Босату (unload): әр бакеттегі тізімді free ет` },
+  bad: ["table массивін NULL-ға толтырмау (node *table[N] = {NULL} / глобал).", "Сөздерді регистрге тәуелсіз салыстырмау (strcasecmp).", "unload кезінде барлық бакеттегі тізімдерді босатпау (leak).", "Нашар хеш -> бәрі бір бакетте -> O(n)."],
+  rel: ["w6-hashfn","w6-linkedlist","w6-tradeoffs","w5-valgrind"] },
+
+{ id: "w6-stack-queue", w: 6, t: "Stack (LIFO) және Queue (FIFO)",
+  tags: "stack стек queue очередь lifo fifo push pop enqueue dequeue top front back array linked list last in first out first in first out abstract data type adt",
+  s: "Stack — соңғы кірген бірінші шығады (LIFO): push қосады, pop ең үстіңгісін алады (табақтар үйіндісі). Queue — бірінші кірген бірінші шығады (FIFO): enqueue соңына қосады, dequeue басынан алады (кезек). Екеуін де массивпен немесе байланысқан тізіммен жасауға болады.",
+  terms: [["LIFO","Last In, First Out — stack"],["FIFO","First In, First Out — queue"],["push / pop","stack-ке қосу / алу"],["enqueue / dequeue","queue-ге қосу / алу"]],
+  code: { l: "c", c: c`typedef struct { int items[100]; int top; } stack;
+
+void push(stack *s, int x) { s->items[s->top++] = x; }
+int  pop(stack *s)         { return s->items[--s->top]; }
+// top = 0 -> бос. push(1), push(2), pop() -> 2` },
+  bad: ["Бос стектен pop жасау (underflow).", "Толған массив-стекке push (overflow)."],
+  rel: ["w6-linkedlist","w6-dynarray","w5-layout"] },
+
+{ id: "w6-trees", w: 6, t: "Ағаштар: BST және Trie (шолу)",
+  tags: "tree дерево ағаш binary search tree bst root түбір left right child leaf жапырақ trie префиксное дерево prefix recursion рекурсия insert search O(log n) balanced сбалансированное",
+  s: "Бинарлы іздеу ағашы (BST): әр түйіннің сол жағында одан кіші, оң жағында одан үлкен мәндер. Іздеу ағаш бойымен төмен түседі: теңгерілген болса O(log n). Trie — сөзді таңба-таңбамен ағашқа орналастыру (префикс бойынша жылдам іздеу), іздеу уақыты сөздің ұзындығына тәуелді, деректер санына емес.",
+  terms: [["BST","left < node < right"],["Root / leaf","түбір / жапырақ (бала жоқ)"],["Balanced","тереңдігі ≈ log n"],["Trie","префикс ағашы; әр түйін — 26 бала көрсеткіш"]],
+  code: { l: "c", c: c`typedef struct tnode
+{
+    int number;
+    struct tnode *left, *right;
+}
+tnode;
+
+bool search(tnode *t, int x)
+{
+    if (t == NULL) return false;           // base case
+    if (x < t->number) return search(t->left, x);
+    if (x > t->number) return search(t->right, x);
+    return true;
+}` },
+  bad: ["Теңгерімсіз ағаш (өсу ретімен қосылса) -> тізімге айналады, O(n).", "Рекурсияда NULL base case-ті ұмыту."],
+  rel: ["w6-linkedlist","w4-recursion","w4-binary","w6-tradeoffs"] },
+
+{ id: "w6-tradeoffs", w: 6, t: "Деректер құрылымдарын салыстыру (шпаргалка)",
+  tags: "compare cheat sheet шпаргалка tradeoffs array linked list hash table tree stack queue complexity O(1) O(n) O(log n) select data structure қайсысын таңдау сравнение структур",
+  s: "Таңдау сұрағы: не тез керек — қол жеткізу, қосу, іздеу? Массив: индекс бойынша O(1), бірақ көлемі тұрақты, ортаға қосу O(n). Тізім: қосу басына O(1), көлем динамикалық, іздеу O(n). Хеш-кесте: орта есеппен O(1), реті жоқ. BST: O(log n), сұрыпталған күйде.",
+  terms: [["Time vs memory","уақыт пен жадтың арасындағы келісім"],["Тез іздеу","хеш-кесте"],["Реттелген жүру","BST"]],
+  code: { l: "txt", c: c`                  қол жеткізу   іздеу     қосу      өшіру
+массив            O(1)          O(n)      O(n)      O(n)
+сұрыпталған масс. O(1)          O(log n)  O(n)      O(n)
+байл. тізім       O(n)          O(n)      O(1)*     O(n)
+хеш-кесте (орта)  —             O(1)      O(1)      O(1)
+BST (баланс.)     —             O(log n)  O(log n)  O(log n)
+* басына қосу` },
+  bad: ["Құрылымды 'танымал' болғандықтан таңдау, талапты талдамай."],
+  rel: ["w4-bigo","w6-hashtable","w6-linkedlist","w6-dynarray"] },
+];
+
+// ===== Іздеу қозғалтқышы (fuzzy, kk/ru/en) =====
+const Engine = (function () {
+  const MAP = { "ә":"а","ғ":"г","қ":"к","ң":"н","ө":"о","ұ":"у","ү":"у","һ":"х","і":"и","ё":"е","й":"и","ы":"и","ъ":"","ь":"" };
+  function fold(s) {
+    s = (s || "").toLowerCase();
+    let o = "";
+    for (const ch of s) o += (ch in MAP ? MAP[ch] : ch);
+    return o;
+  }
+  const WRE = /[\p{L}\p{N}_]+/gu;
+  function tokens(s) { return fold(s).match(WRE) || []; }
+
+  function lev(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i]; let best = i;
+      for (let j = 1; j <= b.length; j++) {
+        const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        cur[j] = v; if (v < best) best = v;
+      }
+      if (best > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  // q (қатыстық), d — екеуі де fold-талған. Қайтарады 0..1
+  function match(q, d, strict) {
+    if (q === d) return 1;
+    const ql = q.length, dl = d.length;
+    if (ql >= 2 && d.startsWith(q)) return 0.85;
+    if (dl >= 4 && q.startsWith(d)) return 0.78;           // жұрнақ: көрсеткіштер ~ көрсеткіш
+    let p = 0; const m = Math.min(ql, dl);
+    while (p < m && q[p] === d[p]) p++;
+    if (p >= 5 && p >= 0.7 * Math.max(ql, dl) - 1) return 0.62;
+    if (!strict && ql >= 3 && d.includes(q)) return 0.5;
+    const k = ql <= 3 ? 0 : ql <= 7 ? 1 : 2;
+    if (k && dl >= 3) {
+      const e = lev(q, d, k);
+      if (e <= k) return 0.7 - 0.15 * (e - 1);
+      // префикс бойынша typo ("pointr" -> "pointer")
+      if (dl > ql) { const e2 = lev(q, d.slice(0, ql), k); if (e2 <= k) return 0.55; }
+    }
+    return 0;
+  }
+
+  const FIELDS = [["title", 6, "тақырып"], ["tags", 4, "тег"], ["terms", 3, "термин"], ["summary", 2, "түсініктеме"], ["code", 1.6, "код"], ["bad", 1.2, "қате"]];
+  let DOCS = [];
+  function build(topics) {
+    DOCS = topics.map(t => {
+      const f = {
+        title: t.t + " " + t.id,
+        tags: t.tags,
+        terms: t.terms.map(x => x[0] + " " + x[1]).join(" "),
+        summary: t.s,
+        code: t.code.c,
+        bad: t.bad.join(" ")
+      };
+      const tk = {}, raw = {};
+      for (const [name] of FIELDS) { raw[name] = f[name]; tk[name] = Array.from(new Set(tokens(f[name]))); }
+      return { t, tk, raw, ftitle: fold(f.title), full: fold(f.title + " " + f.tags + " " + f.summary) };
+    });
+  }
+
+  function search(query, weekFilter) {
+    const qt = Array.from(new Set(tokens(query)));
+    if (!qt.length) return [];
+    const need = qt.length === 1 ? 1 : Math.ceil(qt.length * 0.6);
+    const fq = fold(query).trim();
+    const out = [];
+    for (const d of DOCS) {
+      if (weekFilter && d.t.w !== weekFilter) continue;
+      let total = 0, matched = 0; const fieldScore = {};
+      for (const q of qt) {
+        let best = 0;
+        for (const [name, w] of FIELDS) {
+          let fb = 0;
+          for (const tok of d.tk[name]) { const m = match(q, tok); if (m > fb) { fb = m; if (m === 1) break; } }
+          if (fb > 0) { fieldScore[name] = (fieldScore[name] || 0) + fb * w; }
+          if (fb * w > best) best = fb * w;
+        }
+        if (best > 0.4) { matched++; total += best; }
+      }
+      if (matched < need) continue;
+      // толық сөз тіркесі бонусы
+      if (fq.length > 2 && d.full.includes(fq)) total += 3;
+      if (fq.length > 2 && d.ftitle.includes(fq)) total += 4;
+      total *= 0.6 + 0.4 * (matched / qt.length);
+      let bestField = "summary", bs = -1;
+      for (const k in fieldScore) if (fieldScore[k] > bs) { bs = fieldScore[k]; bestField = k; }
+      out.push({ t: d.t, score: total, field: bestField });
+    }
+    out.sort((a, b) => b.score - a.score);
+    const top = out.length ? out[0].score : 0;
+    return out.filter(r => r.score >= top * 0.22);
+  }
+
+  // Мәтінде сәйкес сөздерді <mark> ету (HTML қауіпсіз)
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function highlight(text, qt) {
+    if (!qt || !qt.length) return esc(text);
+    let out = "", last = 0;
+    WRE.lastIndex = 0;
+    let m;
+    const re = /[\p{L}\p{N}_]+/gu;
+    while ((m = re.exec(text))) {
+      const w = fold(m[0]);
+      let hit = false;
+      for (const q of qt) { if (match(q, w, true) >= 0.62 || (q.length >= 3 && w.includes(q))) { hit = true; break; } }
+      out += esc(text.slice(last, m.index));
+      out += hit ? "<mark>" + esc(m[0]) + "</mark>" : esc(m[0]);
+      last = m.index + m[0].length;
+    }
+    return out + esc(text.slice(last));
+  }
+  // Сәйкес келетін сөздің төңірегінен үзінді
+  function snippet(text, qt, len) {
+    len = len || 170;
+    text = text.replace(/\s+/g, " ").trim();
+    let pos = -1;
+    const re = /[\p{L}\p{N}_]+/gu; let m;
+    outer: while ((m = re.exec(text))) {
+      const w = fold(m[0]);
+      for (const q of qt) if (match(q, w, true) >= 0.62 || (q.length >= 3 && w.includes(q))) { pos = m.index; break outer; }
+    }
+    if (pos < 0 || text.length <= len) return text.length > len ? text.slice(0, len) + "…" : text;
+    let s = Math.max(0, pos - 50), e = Math.min(text.length, s + len);
+    return (s > 0 ? "…" : "") + text.slice(s, e) + (e < text.length ? "…" : "");
+  }
+  return { fold, tokens, build, search, highlight, snippet, esc, match };
+})();
+
+const ALL = [...T1, ...T2];
+const BYID = Object.fromEntries(ALL.map(t => [t.id, t]));
+Engine.build(ALL);
+
+/* ---------- сақтау (жеке дерек, localStorage; қолжетімсіз болса жадта) ---------- */
+const store = (() => {
+  let ok = true, mem = {};
+  try { localStorage.setItem("__t", "1"); localStorage.removeItem("__t"); } catch (e) { ok = false; }
+  return {
+    get(k, d) { try { const v = ok ? localStorage.getItem(k) : mem[k]; return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { ok ? localStorage.setItem(k, JSON.stringify(v)) : (mem[k] = JSON.stringify(v)); } catch (e) {} }
+  };
+})();
+const S = {
+  q: "", view: "home", id: null, week: 0, openWeeks: new Set([1]),
+  recent: store.get("cs50m.recent", []), learned: new Set(store.get("cs50m.learned", [])), sel: 0, results: []
+};
+const $ = s => document.querySelector(s);
+const esc = Engine.esc;
+const main = $("#main"), side = $("#side"), qi = $("#q");
+
+/* ---------- код түстеу ---------- */
+const KW = new Set("if else for while do switch case break continue return default typedef struct sizeof const static unsigned signed enum goto".split(" "));
+const TY = new Set("int char float double void long short bool string FILE uint8_t size_t node person stack tnode NULL true false".split(" "));
+function hl(code, lang) {
+  if (lang === "txt" || lang === "scratch") return esc(code);
+  const re = lang === "sh"
+    ? /(#.*)|("(?:\\.|[^"\\])*"|'[^']*')|()(\b\d+\b)|([A-Za-z_][\w-]*)/g
+    : /(\/\/.*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(#\s*\w+)|(\b0x[0-9a-fA-F]+\b|\b\d+(?:\.\d+)?[fFlLuU]*\b)|([A-Za-z_]\w*)/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index)); last = m.index + m[0].length;
+    const t = esc(m[0]);
+    if (m[1]) out += `<span class="tk-c">${t}</span>`;
+    else if (m[2]) out += `<span class="tk-s">${t}</span>`;
+    else if (m[3]) out += `<span class="tk-p">${t}</span>`;
+    else if (m[4]) out += `<span class="tk-n">${t}</span>`;
+    else if (m[5]) out += KW.has(m[0]) ? `<span class="tk-k">${t}</span>` : TY.has(m[0]) ? `<span class="tk-t">${t}</span>` : t;
+    else out += t;
+  }
+  return out + esc(code.slice(last));
+}
+
+/* ---------- көмекші ---------- */
+const wk = n => WEEKS[n - 1];
+const topicsOf = n => ALL.filter(t => t.w === n);
+function qtokens() { return Array.from(new Set(Engine.tokens(S.q))); }
+function H(text) { return S.q ? Engine.highlight(text, qtokens()) : esc(text); }
+function pushRecent(id) {
+  S.recent = [id, ...S.recent.filter(x => x !== id)].slice(0, 8);
+  store.set("cs50m.recent", S.recent);
+}
+
+/* ---------- сайдбар ---------- */
+function renderSide() {
+  let h = "";
+  if (S.recent.length) {
+    h += `<h3>Жақында қаралған</h3><div class="recent">` +
+      S.recent.filter(id => BYID[id]).slice(0, 5).map(id => `<button data-open="${id}"><small>${BYID[id].w}</small>${esc(BYID[id].t)}</button>`).join("") + `</div>`;
+  }
+  h += `<h3>Апталар</h3>`;
+  for (const w of WEEKS) {
+    const ts = topicsOf(w.n), done = ts.filter(t => S.learned.has(t.id)).length;
+    const open = S.openWeeks.has(w.n) || (S.view === "topic" && BYID[S.id] && BYID[S.id].w === w.n);
+    h += `<div class="wk ${open ? "open" : ""}"><button data-wk="${w.n}" aria-expanded="${open}"><span class="num">${w.n}</span>${esc(w.name)}<span class="cnt">${done}/${ts.length}</span></button><ul>` +
+      ts.map(t => `<li><button data-open="${t.id}" class="${S.view === "topic" && S.id === t.id ? "cur" : ""}">${esc(t.t)}${S.learned.has(t.id) ? '<span class="tick">✓</span>' : ""}</button></li>`).join("") + `</ul></div>`;
+  }
+  side.innerHTML = h;
+}
+
+/* ---------- беттер ---------- */
+function renderHome() {
+  const total = ALL.length, done = ALL.filter(t => S.learned.has(t.id)).length;
+  let h = `<h1>CS50 Мемориал</h1>
+  <p class="lead">CS50 Part 1 курсының бәрі бір жерде: апта → тақырып бойынша қысқа түсініктеме, терминдер, C коды, жиі кездесетін қателер. Ұмытқаныңды жоғарыдағы іздеуден тап (<b>Ctrl&nbsp;K</b>). Қазақша, орысша не ағылшынша жаза бер, қатесі болса да түсінеді.</p>
+  <div class="chips" aria-label="Іздеу мысалдары">${["malloc","pointer","көрсеткіш","бинарный поиск","hash table","argv","рекурсия","segfault","strcmp"].map(x => `<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
+  if (S.recent.length) h += `<h2>Жақында қаралған</h2><div class="chips">` + S.recent.filter(id => BYID[id]).map(id => `<button class="chip" data-open="${id}"><small>${BYID[id].w}-апта</small>${esc(BYID[id].t)}</button>`).join("") + `</div>`;
+  h += `<h2>Апталар · игерілгені ${done}/${total}</h2><div class="grid">` + WEEKS.map(w => {
+    const ts = topicsOf(w.n), d = ts.filter(t => S.learned.has(t.id)).length;
+    return `<button class="wcard" data-wk-open="${w.n}"><span class="num">${w.n}-апта</span><div><b>${esc(w.name)}</b></div><div class="sub">${esc(w.sub)}</div><div class="sub">${ts.length} тақырып</div><div class="bar"><i style="width:${ts.length ? d / ts.length * 100 : 0}%"></i></div></button>`;
+  }).join("") + `</div>
+  <p class="foot">Бұл мазмұн CS50 негізгі идеяларына сүйеніп, өз сөзімізбен жазылған жеке конспект (портал мәтіні көшірілмеген). Прогресс (✓ игердім, жақында қаралғандар) тек осы браузерде сақталады. Файл толық офлайн жұмыс істейді.</p>`;
+  main.innerHTML = h;
+}
+
+function renderTopic() {
+  const t = BYID[S.id]; if (!t) return renderHome();
+  const i = ALL.indexOf(t), prev = ALL[i - 1], next = ALL[i + 1];
+  const on = S.learned.has(t.id);
+  let h = "";
+  if (S.q) h += `<button class="back" data-back>← «${esc(S.q)}» нәтижелеріне оралу</button>`;
+  h += `<div class="crumb"><button data-wk-open="${t.w}">${t.w}-апта · ${esc(wk(t.w).name)}</button></div>
+  <div class="titlerow"><h1>${H(t.t)}</h1><button class="learned ${on ? "on" : ""}" data-learn="${t.id}" aria-pressed="${on}">${on ? "✓ Игердім" : "○ Игердім деп белгілеу"}</button></div>
+  <div class="card lead">${H(t.s)}</div>
+  <h2>Негізгі терминдер</h2><div class="card"><dl class="terms">${t.terms.map(([k, v]) => `<dt>${H(k)}</dt><dd>${H(v)}</dd>`).join("")}</dl></div>
+  <h2>Код үлгісі</h2><div class="codewrap"><span class="lang">${t.code.l}</span><button class="copy" data-copy>Көшіру</button><pre><code>${hl(t.code.c, t.code.l)}</code></pre></div>
+  <h2>Жиі кететін қателер</h2><ul class="bad">${t.bad.map(b => `<li>${H(b)}</li>`).join("")}</ul>`;
+  const rel = t.rel.filter(id => BYID[id]);
+  if (rel.length) h += `<h2>Байланысты тақырыптар</h2><div class="chips">${rel.map(id => `<button class="chip" data-open="${id}"><small>${BYID[id].w}-апта</small>${esc(BYID[id].t)}</button>`).join("")}</div>`;
+  h += `<div class="nav"><div>${prev ? `<button data-open="${prev.id}"><small>← Алдыңғы</small>${esc(prev.t)}</button>` : ""}</div><div>${next ? `<button data-open="${next.id}"><small>Келесі →</small>${esc(next.t)}</button>` : ""}</div></div>`;
+  main.innerHTML = h;
+}
+
+const FIELD_KK = { title: "тақырып", tags: "кілт сөз", terms: "термин", summary: "түсініктеме", code: "код", bad: "қате" };
+function renderResults() {
+  const qt = qtokens();
+  let rs = Engine.search(S.q, S.week);
+  S.results = rs; if (S.sel >= rs.length) S.sel = 0;
+  const all = Engine.search(S.q, 0);
+  const counts = {}; all.forEach(r => counts[r.t.w] = (counts[r.t.w] || 0) + 1);
+  let h = `<h1>«${esc(S.q)}»</h1><div class="filters" role="group" aria-label="Апта сүзгісі">
+    <button class="chip ${S.week === 0 ? "on" : ""}" data-week="0">Барлығы · ${all.length}</button>` +
+    WEEKS.map(w => `<button class="chip ${S.week === w.n ? "on" : ""}" data-week="${w.n}">${w.n}-апта · ${counts[w.n] || 0}</button>`).join("") + `</div>`;
+  if (!rs.length) {
+    h += `<div class="empty"><p style="font-size:34px;margin:0">🤔</p><p>Ештеңе табылмады. Басқа сөзбен көр: ағылшынша термин (<i>pointer</i>), орысша (<i>указатель</i>) немесе қазақша (<i>көрсеткіш</i>).</p></div>`;
+  } else {
+    let cw = -1, idx = 0;
+    // апта бойынша топтау (топ ішінде релеванттылық реті), топтар ең жақсы нәтижесі бойынша
+    const groups = {}; rs.forEach(r => (groups[r.t.w] = groups[r.t.w] || []).push(r));
+    const order = Object.keys(groups).map(Number).sort((a, b) => groups[b][0].score - groups[a][0].score);
+    const flat = [];
+    for (const w of order) {
+      h += `<div class="res-week"><span class="num">${w}-апта</span>${esc(wk(w).name)}</div>`;
+      for (const r of groups[w]) {
+        const t = r.t; flat.push(r);
+        const src = r.field === "title" || r.field === "tags" ? t.s : r.field === "terms" ? t.terms.map(x => x[0] + " — " + x[1]).join("; ") : r.field === "code" ? t.code.c : r.field === "bad" ? t.bad.join(" · ") : t.s;
+        const sn = r.field === "code" ? "" : Engine.highlight(Engine.snippet(src, qt), qt);
+        h += `<button class="res ${flat.length - 1 === S.sel ? "sel" : ""}" data-open="${t.id}" data-i="${flat.length - 1}"><b>${Engine.highlight(t.t, qt)}</b><div class="meta">сәйкестік: ${FIELD_KK[r.field]}</div>${sn ? `<div class="snip">${sn}</div>` : ""}</button>`;
+      }
+    }
+    S.results = flat;
+  }
+  main.innerHTML = h;
+}
+
+function render() {
+  const searching = S.q.trim() && S.view !== "topic";
+  if (searching) renderResults();
+  else if (S.view === "topic") renderTopic();
+  else if (S.view === "week") renderWeek();
+  else renderHome();
+  renderSide();
+  $("#searchBox").classList.toggle("has", !!S.q);
+}
+function renderWeek() {
+  const w = wk(S.week || 1); const ts = topicsOf(w.n);
+  main.innerHTML = `<div class="crumb"><button data-home>Басты бет</button></div><h1>${w.n}-апта · ${esc(w.name)}</h1><p class="lead">${esc(w.sub)}</p>` +
+    ts.map(t => `<button class="res" data-open="${t.id}"><b>${esc(t.t)}</b>${S.learned.has(t.id) ? " ✓" : ""}<div class="snip">${esc(t.s.length > 160 ? t.s.slice(0, 160) + "…" : t.s)}</div></button>`).join("");
+}
+
+/* ---------- навигация ---------- */
+function openTopic(id, fromHash) {
+  if (!BYID[id]) return;
+  S.view = "topic"; S.id = id; pushRecent(id);
+  if (!fromHash) history.replaceState(null, "", "#t-" + id);
+  render(); main.scrollIntoView({ block: "start" }); window.scrollTo(0, 0);
+  document.body.classList.remove("menu");
+}
+function goHome() { S.q = ""; qi.value = ""; S.view = "home"; S.week = 0; history.replaceState(null, "", "#"); render(); window.scrollTo(0, 0); document.body.classList.remove("menu"); }
+function goWeek(n) { S.q = ""; qi.value = ""; S.view = "week"; S.week = n; S.openWeeks.add(n); render(); window.scrollTo(0, 0); document.body.classList.remove("menu"); }
+function setQuery(v, focus) { qi.value = v; S.q = v; S.view = v.trim() ? "results" : "home"; S.sel = 0; render(); if (focus) qi.focus(); }
+
+/* ---------- оқиғалар ---------- */
+let tmr;
+qi.addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(() => { S.q = qi.value; S.view = S.q.trim() ? "results" : "home"; S.sel = 0; if (S.view === "results") S.week = S.week; render(); }, 60); });
+qi.addEventListener("keydown", e => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    if (S.view !== "results" || !S.results.length) return; e.preventDefault();
+    S.sel = (S.sel + (e.key === "ArrowDown" ? 1 : -1) + S.results.length) % S.results.length; renderResults();
+    const el = main.querySelector(".res.sel"); if (el) el.scrollIntoView({ block: "nearest" });
+  } else if (e.key === "Enter") {
+    if (S.q.trim() && S.view !== "results" && S.view !== "topic") { S.view = "results"; render(); return; }
+    if (S.view === "topic") { S.view = "results"; render(); return; }
+    const r = S.results[S.sel]; if (r) openTopic(r.t.id);
+  } else if (e.key === "Escape") { if (S.q) setQuery("", true); else qi.blur(); }
+});
+$("#clr").onclick = () => setQuery("", true);
+$("#home").onclick = goHome;
+$("#menuBtn").onclick = () => document.body.classList.toggle("menu");
+$("#scrim").onclick = () => document.body.classList.remove("menu");
+$("#theme").onclick = () => { const d = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = d; store.set("cs50m.theme", d); };
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); qi.focus(); qi.select(); }
+  else if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); qi.focus(); qi.select(); }
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.open) openTopic(d.open);
+  else if (d.q !== undefined) setQuery(d.q, true);
+  else if (d.wk) { const n = +d.wk; S.openWeeks.has(n) ? S.openWeeks.delete(n) : S.openWeeks.add(n); renderSide(); }
+  else if (d.wkOpen) goWeek(+d.wkOpen);
+  else if (d.week !== undefined) { S.week = +d.week; S.sel = 0; renderResults(); }
+  else if (d.back !== undefined) { S.view = "results"; render(); }
+  else if (d.home !== undefined) goHome();
+  else if (d.learn) { const id = d.learn; S.learned.has(id) ? S.learned.delete(id) : S.learned.add(id); store.set("cs50m.learned", [...S.learned]); render(); }
+  else if (d.copy !== undefined) { const code = b.parentElement.querySelector("code").textContent; (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => { b.textContent = "Көшірілді ✓"; }, () => { const r = document.createRange(); r.selectNodeContents(b.parentElement.querySelector("code")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Белгіленді, Ctrl+C"; }); setTimeout(() => b.textContent = "Көшіру", 1600); }
+});
+
+/* ---------- бастау ---------- */
+(function init() {
+  const th = store.get("cs50m.theme", null) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.dataset.theme = th;
+  const m = /#t-([\w-]+)/.exec(location.hash);
+  if (m && BYID[m[1]]) openTopic(m[1], true); else render();
+})();
+window.addEventListener("hashchange", () => { const m = /#t-([\w-]+)/.exec(location.hash); if (m && BYID[m[1]] && S.id !== m[1]) openTopic(m[1], true); });
+</script>
+</body>
+</html>
