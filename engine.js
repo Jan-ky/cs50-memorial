@@ -62,20 +62,94 @@ const Engine = (function () {
     });
   }
 
-  function search(query, weekFilter) {
-    const qt = Array.from(new Set(tokens(query)));
+  // Сұрақ сөздері мен жалғаулықтар (kk / ru / en) — іздеуде еленбейді
+  const STOP = new Set(("не қалай деген деп дегеніміз бұл осы сол және мен пен бен үшін қандай неге қай қайда қашан керек ма ме ба бе па пе ғой туралы бойынша жасаймын жасау істейді істеу түсіндір айтшы бер маған жазамын жазу жазады жазамыз жазылады " +
+    "что как это такое в во на и для по о об про ли сделать делать работает нужно можно зачем почему где какой какая какие чем от до из у же а или мне объясни расскажи написать пишется " +
+    "what is are how the a an in of to do does i use used work works why when and for with about explain me write").split(" ").map(fold));
+  // Тіл атауы: "C", "Си" — бәрі C туралы, жалғыз тұрса ғана мағынасы бар
+  const LANG = new Set(["c", "с", "си", "сі"].map(fold));
+  // Синоним топтары: бір топтағы кез келген сөз қалғандарын да іздейді
+  const SYN = [
+    "синтаксис syntax грамматика жазылуы",
+    "цикл циклы loop loops for while қайталау итерация",
+    "условие условия шарт шарттар condition conditional if else ветвление тармақталу",
+    "функция функции function functions процедура метод",
+    "переменная переменные айнымалы variable variables",
+    "массив массивы array arrays",
+    "строка строки жол жолдар string strings",
+    "указатель указатели көрсеткіш pointer pointers адрес address",
+    "память памяти жад memory",
+    "сортировка сортировки сұрыптау sort sorting",
+    "поиск іздеу search searching",
+    "ошибка ошибки қате қателер error errors bug баг",
+    "структура структуры struct құрылым",
+    "список списки тізім list",
+    "таблица кесте table",
+    "сложность күрделілік complexity асимптотика скорость жылдамдық",
+    "компиляция компилятор compile compiler компиляциялау",
+    "вывод вывести выводить печать шығару output print printf",
+    "ввод енгізу input get_int scanf",
+    "число числа сан сандар number int integer",
+    "дробь дробное бөлшек float double",
+    "текст мәтін text",
+    "тип типы типтер type types",
+    "рекурсия recursion рекурсивті",
+    "файл файлы file files",
+    "хеш хэш hash хеширование",
+    "дерево деревья ағаш tree trees",
+    "стек stack", "очередь кезек queue",
+    "шифр шифрование cipher шифрлау encrypt",
+    "символ символы таңба char character",
+    "библиотека кітапхана library include",
+    "аргумент аргументы argument arguments параметр parameter",
+    "отладка дебаг debug debugging отладчик",
+    "сравнение сравнить сравнивать салыстыру compare comparison strcmp",
+    "читать чтение прочитать оқу read fread fopen",
+    "записать запись write fwrite",
+    "объявить объявление жариялау declare declaration прототип prototype",
+    "сегментации сегментация segmentation segfault",
+    "утечка leak leaks",
+    "логика логикалық логический boolean bool",
+    "двоичный бинарный екілік binary"
+  ].map(g => g.split(" ").map(fold));
+  function synonyms(q) {
+    const out = new Set();
+    for (const g of SYN) if (g.some(w => w === q || (q.length >= 4 && w.length >= 4 && (w.startsWith(q) || q.startsWith(w))))) g.forEach(w => w !== q && out.add(w));
+    return [...out];
+  }
+  function queryTokens(query) {
+    let qt = Array.from(new Set(tokens(query)));
+    const content = qt.filter(q => !STOP.has(q) && !LANG.has(q) && q.length > 1);
+    if (content.length) qt = content;
+    else if (qt.some(q => LANG.has(q))) qt = ["синтаксис"];      // тек "C" / "Си" -> C синтаксисі
+    else qt = qt.filter(q => q.length > 1);
+    return qt.map(q => ({ q, alts: synonyms(q) }));
+  }
+  // Бояу үшін: сұраудың сөздері + синонимдері
+  function expand(query) { const out = []; for (const x of queryTokens(query)) out.push(x.q, ...x.alts); return out; }
+
+  function scoreToken(x, toks) {
+    let fb = 0;
+    for (const tok of toks) {
+      let m = match(x.q, tok);
+      if (m < 1) for (const a of x.alts) { const ma = (a === tok ? 1 : match(a, tok, true)) * 0.9; if (ma > m) m = ma; }
+      if (m > fb) { fb = m; if (m >= 1) break; }
+    }
+    return fb;
+  }
+  function search(query, weekFilter, _relaxed) {
+    const qt = queryTokens(query);
     if (!qt.length) return [];
-    const need = qt.length === 1 ? 1 : Math.ceil(qt.length * 0.6);
+    const need = _relaxed || qt.length === 1 ? 1 : Math.ceil(qt.length * 0.6);
     const fq = fold(query).trim();
     const out = [];
     for (const d of DOCS) {
       if (weekFilter && d.t.w !== weekFilter) continue;
       let total = 0, matched = 0; const fieldScore = {};
-      for (const q of qt) {
+      for (const x of qt) {
         let best = 0;
         for (const [name, w] of FIELDS) {
-          let fb = 0;
-          for (const tok of d.tk[name]) { const m = match(q, tok); if (m > fb) { fb = m; if (m === 1) break; } }
+          const fb = scoreToken(x, d.tk[name]);
           if (fb > 0) { fieldScore[name] = (fieldScore[name] || 0) + fb * w; }
           if (fb * w > best) best = fb * w;
         }
@@ -91,6 +165,8 @@ const Engine = (function () {
       out.push({ t: d.t, score: total, field: bestField });
     }
     out.sort((a, b) => b.score - a.score);
+    // Барлық сөз табылмаса — ең жақын тақырыптарды көрсету
+    if (!out.length && !_relaxed && qt.length > 1) return search(query, weekFilter, true).map(r => (r.partial = true, r));
     const top = out.length ? out[0].score : 0;
     return out.filter(r => r.score >= top * 0.22);
   }
@@ -127,6 +203,6 @@ const Engine = (function () {
     let s = Math.max(0, pos - 50), e = Math.min(text.length, s + len);
     return (s > 0 ? "…" : "") + text.slice(s, e) + (e < text.length ? "…" : "");
   }
-  return { fold, tokens, build, search, highlight, snippet, esc, match };
+  return { fold, tokens, build, search, highlight, snippet, esc, match, expand };
 })();
 if (typeof module !== "undefined") module.exports = Engine;

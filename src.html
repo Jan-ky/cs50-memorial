@@ -226,7 +226,7 @@ ol.bad li::before{content:"!";width:28px;height:28px;border-radius:50%;backgroun
   <div id="slotTop">
     <div class="search" id="searchBox" role="search">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
-      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="malloc, указатель, екілік іздеу…" aria-label="Курс бойынша іздеу">
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Сұрақ не сөз: указатель деген не, malloc…" aria-label="Курс бойынша іздеу">
       <button class="clear" id="clr" aria-label="Іздеуді тазалау">✕</button>
       <span class="kbd">Ctrl K</span>
     </div>
@@ -314,7 +314,7 @@ const LANG = { c: "hello.c", sh: "терминал", scratch: "Scratch блок�
 /* ---------- көмекші ---------- */
 const wk = n => WEEKS[n - 1];
 const topicsOf = n => ALL.filter(t => t.w === n);
-const qtokens = () => Array.from(new Set(Engine.tokens(S.q)));
+const qtokens = () => Array.from(new Set(Engine.expand(S.q)));
 const H = text => S.q ? Engine.highlight(text, qtokens()) : esc(text);
 function pushRecent(id) {
   S.recent = [id, ...S.recent.filter(x => x !== id)].slice(0, 8);
@@ -352,9 +352,9 @@ function renderHome() {
   <section class="hero"><div class="hero-in">
     <div class="hero-txt">
       <h1>Курста өткеннің бәрі осында</h1>
-      <p>CS50 Part 1: Scratch-тан хеш-кестеге дейін 60 тақырып. Ұмытқан нәрсеңді жаз: қазақша, орысша не ағылшынша, қатесімен де табады.</p>
+      <p>CS50 Part 1: Scratch-тан хеш-кестеге дейін ${ALL.length} тақырып. Ұмытқан нәрсеңді сөзбен не сұрақпен жаз: қазақша, орысша не ағылшынша, қатесімен де табады.</p>
       <div id="slotHero"></div>
-      <div class="try"><span>Мысалы:</span>${["malloc", "көрсеткіш", "бинарный поиск", "hash table", "argv", "segfault"].map(x => `<button data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+      <div class="try"><span>Мысалы:</span>${["синтаксис C", "көрсеткіш деген не", "бинарный поиск", "malloc", "как сравнить строки"].map(x => `<button data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>
     </div>
     ${DUCK}
   </div></section>
@@ -387,7 +387,7 @@ function renderTopic() {
   const i = ALL.indexOf(t), prev = ALL[i - 1], next = ALL[i + 1], on = S.learned.has(t.id);
   const rel = t.rel.filter(id => BYID[id]);
   main.innerHTML = `<article class="wrap topic">
-  ${S.q ? `<button class="back" data-back>← «${esc(S.q)}» нәтижелеріне қайту</button>` : ""}
+  ${S.q ? `<button class="back" data-back>← «${esc(S.q.trim())}» нәтижелеріне қайту</button>` : ""}
   <div class="crumb"><button data-wk-open="${t.w}">${t.w}-апта: ${esc(wk(t.w).name)}</button></div>
   <h1>${H(t.t)}</h1>
   <button class="learn ${on ? "on" : ""}" data-learn="${t.id}" aria-pressed="${on}"><span class="box">✓</span>${on ? "Игердім" : "Игердім деп белгілеу"}</button>
@@ -413,7 +413,7 @@ function renderResults() {
   const counts = {}; all.forEach(r => counts[r.t.w] = (counts[r.t.w] || 0) + 1);
   if (S.week && !counts[S.week]) S.week = 0;
   const rs = Engine.search(S.q, S.week);
-  let h = `<div class="wrap"><div class="rhead"><h1>«${esc(S.q)}»</h1><p>${all.length ? `${all.length} тақырыптан табылды. Ашу үшін ↑ ↓ және Enter.` : ""}</p></div>`;
+  let h = `<div class="wrap"><div class="rhead"><h1>«${esc(S.q.trim())}»</h1><p>${!all.length ? "" : all[0].partial ? `Барлық сөз бір тақырыпта кездеспеді, ең жақын ${all.length} тақырып төменде.` : `${all.length} тақырыптан табылды. Ашу үшін ↑ ↓ және Enter.`}</p></div>`;
   if (all.length) h += `<div class="filters" role="group" aria-label="Апта бойынша сүзу">
     <button class="${S.week === 0 ? "on" : ""}" data-week="0">Барлық апта</button>` +
     WEEKS.map(w => `<button class="${S.week === w.n ? "on" : ""}" data-week="${w.n}" ${counts[w.n] ? "" : "disabled"}>${w.n}-апта (${counts[w.n] || 0})</button>`).join("") + `</div>`;

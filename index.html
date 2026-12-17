@@ -226,7 +226,7 @@ ol.bad li::before{content:"!";width:28px;height:28px;border-radius:50%;backgroun
   <div id="slotTop">
     <div class="search" id="searchBox" role="search">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
-      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="malloc, указатель, екілік іздеу…" aria-label="Курс бойынша іздеу">
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Сұрақ не сөз: указатель деген не, malloc…" aria-label="Курс бойынша іздеу">
       <button class="clear" id="clr" aria-label="Іздеуді тазалау">✕</button>
       <span class="kbd">Ctrl K</span>
     </div>
@@ -401,6 +401,55 @@ int main(void)
 }` },
   bad: ["Нүктелі үтірді (;) ұмыту — ең жиі қате.", "\\n жазбау — шығыс келесі промптпен жабысып қалады.", "stdio.h қоспау: 'implicitly declaring function printf'."],
   rel: ["w2-compile","w2-types"] },
+
+{ id: "w2-syntax", w: 2, t: "C синтаксисі: бір беттік шпаргалка",
+  tags: "syntax синтаксис c тілі язык си грамматика основы негіздері basics cheat sheet шпаргалка жазылу ережелері правила структура программы бағдарлама құрылымы semicolon нүктелі үтір braces фигурные скобки жақшалар comment комментарий түсініктеме case sensitive регистр statement оператор expression өрнек block блок scratch to c",
+  s: "C бағдарламасының ережелері: (1) әр нұсқау ';' -мен аяқталады; (2) блоктар { } ішінде; (3) шарт пен цикл шарттары ( ) ішінде; (4) түсініктеме: // бір жол немесе /* … */; (5) әріп регистрі маңызды: Main ≠ main; (6) айнымалыны қолданбас бұрын типімен жариялау керек: тип аты = мән; (7) бағдарлама main функциясынан басталады; (8) кітапханалар #include арқылы қосылады. Scratch блоктарының бәрінің C-де баламасы бар: say -> printf, repeat -> for, forever -> while (true), if -> if.",
+  terms: [["; (нүктелі үтір)","әр нұсқаудың соңы; if/for/while тақырыбынан кейін ҚОЙЫЛМАЙДЫ"],["{ }","блок: функцияның, шарттың, циклдың денесі"],["( )","функция аргументтері, шарт, приведение типов"],["// және /* */","түсініктеме (компилятор елемейді)"],["тип аты = мән;","айнымалы жариялау: int n = 5;"],["#include <…>","кітапхананы қосу (stdio.h, cs50.h, string.h…)"],["== және =","салыстыру және меншіктеу"],["'a' және \"a\"","таңба (char) және жол (string)"]],
+  code: { l: "c", c: c`#include <cs50.h>               // кітапханалар
+#include <stdio.h>
+
+int square(int x);              // прототип
+
+int main(void)                  // бағдарлама осы жерден басталады
+{
+    int n = get_int("n: ");     // айнымалы: тип аты = мән;
+    string name = "CS50";       // жол — қос тырнақ
+    char c = 'A';               // таңба — жалғыз тырнақ
+
+    if (n > 0 && n < 10)        // шарт: ( ) ішінде, соңында ; ЖОҚ
+    {
+        printf("кіші\n");
+    }
+    else if (n == 10)           // == салыстыру
+    {
+        printf("он\n");
+    }
+    else
+    {
+        printf("үлкен\n");
+    }
+
+    for (int i = 0; i < 3; i++) // Scratch: repeat 3
+    {
+        printf("%s %c %i\n", name, c, i);
+    }
+
+    while (true)                // Scratch: forever
+    {
+        break;                  // циклдан шығу
+    }
+
+    printf("%i\n", square(n));
+    return 0;
+}
+
+int square(int x)
+{
+    return x * x;
+}` },
+  bad: ["';' ұмыту: 'expected ;' қатесі.", "if (…); немесе for (…); — соңына ';' қою, блок шартқа қатыссыз орындалады.", "{ } жұбын жаппау: 'expected }' — жақшалар санын тексер.", "Жолды жалғыз тырнақпен жазу: 'hello' қате, \"hello\" дұрыс.", "Айнымалыны жарияламай қолдану: 'use of undeclared identifier'.", "Main немесе Printf деп бас әріппен жазу — C регистрді ажыратады."],
+  rel: ["w2-hello","w2-types","w2-cond","w2-loops","w2-func"] },
 
 { id: "w2-types", w: 2, t: "Деректер типтері және printf форматтары",
   tags: "type тип data types int float double char bool string long printf format specifier %d %i %f %c %s %li %lld %p размер size sizeof байт bytes format спецификатор",
@@ -1294,20 +1343,94 @@ const Engine = (function () {
     });
   }
 
-  function search(query, weekFilter) {
-    const qt = Array.from(new Set(tokens(query)));
+  // Сұрақ сөздері мен жалғаулықтар (kk / ru / en) — іздеуде еленбейді
+  const STOP = new Set(("не қалай деген деп дегеніміз бұл осы сол және мен пен бен үшін қандай неге қай қайда қашан керек ма ме ба бе па пе ғой туралы бойынша жасаймын жасау істейді істеу түсіндір айтшы бер маған жазамын жазу жазады жазамыз жазылады " +
+    "что как это такое в во на и для по о об про ли сделать делать работает нужно можно зачем почему где какой какая какие чем от до из у же а или мне объясни расскажи написать пишется " +
+    "what is are how the a an in of to do does i use used work works why when and for with about explain me write").split(" ").map(fold));
+  // Тіл атауы: "C", "Си" — бәрі C туралы, жалғыз тұрса ғана мағынасы бар
+  const LANG = new Set(["c", "с", "си", "сі"].map(fold));
+  // Синоним топтары: бір топтағы кез келген сөз қалғандарын да іздейді
+  const SYN = [
+    "синтаксис syntax грамматика жазылуы",
+    "цикл циклы loop loops for while қайталау итерация",
+    "условие условия шарт шарттар condition conditional if else ветвление тармақталу",
+    "функция функции function functions процедура метод",
+    "переменная переменные айнымалы variable variables",
+    "массив массивы array arrays",
+    "строка строки жол жолдар string strings",
+    "указатель указатели көрсеткіш pointer pointers адрес address",
+    "память памяти жад memory",
+    "сортировка сортировки сұрыптау sort sorting",
+    "поиск іздеу search searching",
+    "ошибка ошибки қате қателер error errors bug баг",
+    "структура структуры struct құрылым",
+    "список списки тізім list",
+    "таблица кесте table",
+    "сложность күрделілік complexity асимптотика скорость жылдамдық",
+    "компиляция компилятор compile compiler компиляциялау",
+    "вывод вывести выводить печать шығару output print printf",
+    "ввод енгізу input get_int scanf",
+    "число числа сан сандар number int integer",
+    "дробь дробное бөлшек float double",
+    "текст мәтін text",
+    "тип типы типтер type types",
+    "рекурсия recursion рекурсивті",
+    "файл файлы file files",
+    "хеш хэш hash хеширование",
+    "дерево деревья ағаш tree trees",
+    "стек stack", "очередь кезек queue",
+    "шифр шифрование cipher шифрлау encrypt",
+    "символ символы таңба char character",
+    "библиотека кітапхана library include",
+    "аргумент аргументы argument arguments параметр parameter",
+    "отладка дебаг debug debugging отладчик",
+    "сравнение сравнить сравнивать салыстыру compare comparison strcmp",
+    "читать чтение прочитать оқу read fread fopen",
+    "записать запись write fwrite",
+    "объявить объявление жариялау declare declaration прототип prototype",
+    "сегментации сегментация segmentation segfault",
+    "утечка leak leaks",
+    "логика логикалық логический boolean bool",
+    "двоичный бинарный екілік binary"
+  ].map(g => g.split(" ").map(fold));
+  function synonyms(q) {
+    const out = new Set();
+    for (const g of SYN) if (g.some(w => w === q || (q.length >= 4 && w.length >= 4 && (w.startsWith(q) || q.startsWith(w))))) g.forEach(w => w !== q && out.add(w));
+    return [...out];
+  }
+  function queryTokens(query) {
+    let qt = Array.from(new Set(tokens(query)));
+    const content = qt.filter(q => !STOP.has(q) && !LANG.has(q) && q.length > 1);
+    if (content.length) qt = content;
+    else if (qt.some(q => LANG.has(q))) qt = ["синтаксис"];      // тек "C" / "Си" -> C синтаксисі
+    else qt = qt.filter(q => q.length > 1);
+    return qt.map(q => ({ q, alts: synonyms(q) }));
+  }
+  // Бояу үшін: сұраудың сөздері + синонимдері
+  function expand(query) { const out = []; for (const x of queryTokens(query)) out.push(x.q, ...x.alts); return out; }
+
+  function scoreToken(x, toks) {
+    let fb = 0;
+    for (const tok of toks) {
+      let m = match(x.q, tok);
+      if (m < 1) for (const a of x.alts) { const ma = (a === tok ? 1 : match(a, tok, true)) * 0.9; if (ma > m) m = ma; }
+      if (m > fb) { fb = m; if (m >= 1) break; }
+    }
+    return fb;
+  }
+  function search(query, weekFilter, _relaxed) {
+    const qt = queryTokens(query);
     if (!qt.length) return [];
-    const need = qt.length === 1 ? 1 : Math.ceil(qt.length * 0.6);
+    const need = _relaxed || qt.length === 1 ? 1 : Math.ceil(qt.length * 0.6);
     const fq = fold(query).trim();
     const out = [];
     for (const d of DOCS) {
       if (weekFilter && d.t.w !== weekFilter) continue;
       let total = 0, matched = 0; const fieldScore = {};
-      for (const q of qt) {
+      for (const x of qt) {
         let best = 0;
         for (const [name, w] of FIELDS) {
-          let fb = 0;
-          for (const tok of d.tk[name]) { const m = match(q, tok); if (m > fb) { fb = m; if (m === 1) break; } }
+          const fb = scoreToken(x, d.tk[name]);
           if (fb > 0) { fieldScore[name] = (fieldScore[name] || 0) + fb * w; }
           if (fb * w > best) best = fb * w;
         }
@@ -1323,6 +1446,8 @@ const Engine = (function () {
       out.push({ t: d.t, score: total, field: bestField });
     }
     out.sort((a, b) => b.score - a.score);
+    // Барлық сөз табылмаса — ең жақын тақырыптарды көрсету
+    if (!out.length && !_relaxed && qt.length > 1) return search(query, weekFilter, true).map(r => (r.partial = true, r));
     const top = out.length ? out[0].score : 0;
     return out.filter(r => r.score >= top * 0.22);
   }
@@ -1359,7 +1484,7 @@ const Engine = (function () {
     let s = Math.max(0, pos - 50), e = Math.min(text.length, s + len);
     return (s > 0 ? "…" : "") + text.slice(s, e) + (e < text.length ? "…" : "");
   }
-  return { fold, tokens, build, search, highlight, snippet, esc, match };
+  return { fold, tokens, build, search, highlight, snippet, esc, match, expand };
 })();
 
 {
@@ -1432,7 +1557,7 @@ const LANG = { c: "hello.c", sh: "терминал", scratch: "Scratch блок�
 /* ---------- көмекші ---------- */
 const wk = n => WEEKS[n - 1];
 const topicsOf = n => ALL.filter(t => t.w === n);
-const qtokens = () => Array.from(new Set(Engine.tokens(S.q)));
+const qtokens = () => Array.from(new Set(Engine.expand(S.q)));
 const H = text => S.q ? Engine.highlight(text, qtokens()) : esc(text);
 function pushRecent(id) {
   S.recent = [id, ...S.recent.filter(x => x !== id)].slice(0, 8);
@@ -1470,9 +1595,9 @@ function renderHome() {
   <section class="hero"><div class="hero-in">
     <div class="hero-txt">
       <h1>Курста өткеннің бәрі осында</h1>
-      <p>CS50 Part 1: Scratch-тан хеш-кестеге дейін 60 тақырып. Ұмытқан нәрсеңді жаз: қазақша, орысша не ағылшынша, қатесімен де табады.</p>
+      <p>CS50 Part 1: Scratch-тан хеш-кестеге дейін ${ALL.length} тақырып. Ұмытқан нәрсеңді сөзбен не сұрақпен жаз: қазақша, орысша не ағылшынша, қатесімен де табады.</p>
       <div id="slotHero"></div>
-      <div class="try"><span>Мысалы:</span>${["malloc", "көрсеткіш", "бинарный поиск", "hash table", "argv", "segfault"].map(x => `<button data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+      <div class="try"><span>Мысалы:</span>${["синтаксис C", "көрсеткіш деген не", "бинарный поиск", "malloc", "как сравнить строки"].map(x => `<button data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>
     </div>
     ${DUCK}
   </div></section>
@@ -1505,7 +1630,7 @@ function renderTopic() {
   const i = ALL.indexOf(t), prev = ALL[i - 1], next = ALL[i + 1], on = S.learned.has(t.id);
   const rel = t.rel.filter(id => BYID[id]);
   main.innerHTML = `<article class="wrap topic">
-  ${S.q ? `<button class="back" data-back>← «${esc(S.q)}» нәтижелеріне қайту</button>` : ""}
+  ${S.q ? `<button class="back" data-back>← «${esc(S.q.trim())}» нәтижелеріне қайту</button>` : ""}
   <div class="crumb"><button data-wk-open="${t.w}">${t.w}-апта: ${esc(wk(t.w).name)}</button></div>
   <h1>${H(t.t)}</h1>
   <button class="learn ${on ? "on" : ""}" data-learn="${t.id}" aria-pressed="${on}"><span class="box">✓</span>${on ? "Игердім" : "Игердім деп белгілеу"}</button>
@@ -1531,7 +1656,7 @@ function renderResults() {
   const counts = {}; all.forEach(r => counts[r.t.w] = (counts[r.t.w] || 0) + 1);
   if (S.week && !counts[S.week]) S.week = 0;
   const rs = Engine.search(S.q, S.week);
-  let h = `<div class="wrap"><div class="rhead"><h1>«${esc(S.q)}»</h1><p>${all.length ? `${all.length} тақырыптан табылды. Ашу үшін ↑ ↓ және Enter.` : ""}</p></div>`;
+  let h = `<div class="wrap"><div class="rhead"><h1>«${esc(S.q.trim())}»</h1><p>${!all.length ? "" : all[0].partial ? `Барлық сөз бір тақырыпта кездеспеді, ең жақын ${all.length} тақырып төменде.` : `${all.length} тақырыптан табылды. Ашу үшін ↑ ↓ және Enter.`}</p></div>`;
   if (all.length) h += `<div class="filters" role="group" aria-label="Апта бойынша сүзу">
     <button class="${S.week === 0 ? "on" : ""}" data-week="0">Барлық апта</button>` +
     WEEKS.map(w => `<button class="${S.week === w.n ? "on" : ""}" data-week="${w.n}" ${counts[w.n] ? "" : "disabled"}>${w.n}-апта (${counts[w.n] || 0})</button>`).join("") + `</div>`;
